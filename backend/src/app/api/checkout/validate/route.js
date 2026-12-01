@@ -70,7 +70,7 @@ export async function POST(req) {
         sku: variant.sku,
         color: variant.color,
         size: String(variant.size),
-        image: variant.image || product.images[0] || '',
+        image: variant.image || '',
         unitPrice: unitPrice,
         originalUnitPrice: originalUnitPrice,
         quantity: item.quantity,

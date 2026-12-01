@@ -11,7 +11,7 @@ import YeuCauDangNhapModal from '@/components/store/LoginRequiredModal';
 /* ─────────────────────────────────────────
    Modal chỉnh sửa biến thể
 ───────────────────────────────────────── */
-function VariantEditModal({ item, onClose, onUpdate }) {
+export function VariantEditModal({ item, onClose, onUpdate }) {
   // item.variants là mảng variants đầy đủ của sản phẩm được truyền vào
   const variants = item._variants || [];
 
@@ -22,6 +22,9 @@ function VariantEditModal({ item, onClose, onUpdate }) {
   const [selectedColor, setSelectedColor] = useState(item.color);
   const [selectedSize,  setSelectedSize]  = useState(String(item.size));
   const [error, setError] = useState('');
+
+  // Ảnh hiển thị xem trước theo màu sắc đang chọn
+  const displayImage = variants.find((v) => v.color === selectedColor)?.image || item.image;
 
   // Kiểm tra variant có tồn tại và còn hàng không
   const getVariant = (color, size) =>
@@ -82,7 +85,7 @@ function VariantEditModal({ item, onClose, onUpdate }) {
         {/* Product preview */}
         <div className="flex items-center gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100">
           <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-slate-200">
-            <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
+            <img src={displayImage} alt={item.productName} className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#10243A] line-clamp-1">{item.productName}</p>
@@ -101,19 +104,28 @@ function VariantEditModal({ item, onClose, onUpdate }) {
                 {selectedColor && <span className="text-[#F97316] ml-1">— {selectedColor}</span>}
               </p>
               <div className="flex flex-wrap gap-2">
-                {colors.map((color) => (
-                  <button
-                    key={color}
-                    onClick={() => { setSelectedColor(color); setError(''); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                      selectedColor === color
-                        ? 'bg-[#10243A] text-white border-[#10243A]'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#10243A]'
-                    }`}
-                  >
-                    {color}
-                  </button>
-                ))}
+                {colors.map((color) => {
+                  const vColor = variants.find((v) => v.color === color);
+                  return (
+                    <button
+                      key={color}
+                      onClick={() => { setSelectedColor(color); setError(''); }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                        selectedColor === color
+                          ? 'bg-[#10243A] text-white border-[#10243A]'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-[#10243A]'
+                      }`}
+                    >
+                      {vColor?.colorCode && (
+                        <span
+                          className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+                          style={{ backgroundColor: vColor.colorCode }}
+                        />
+                      )}
+                      <span>{color}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

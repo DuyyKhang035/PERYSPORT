@@ -234,7 +234,7 @@ async function seed() {
             price: p.basePrice,
             originalPrice: Math.round(p.basePrice * 1.15),
             stock: stockVal,
-            image: productImages[p.slug] || (cIdx === 0 ? imgMain : (cIdx === 1 ? imgAlt1 : imgAlt2)),
+            image: '',
           });
         }
       }

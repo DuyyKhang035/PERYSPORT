@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Eye, Check, X, XCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Search, Eye, Check, X, XCircle, CheckCircle2, Loader2, ArrowRight } from 'lucide-react';
 import { formatVND, formatDateTime } from '@/lib/utils';
 import { ORDER_STATUSES, getOrderStatus, normalizeOrderStatus, getNextOrderStatusKeys } from '@/lib/order-status';
 
@@ -275,7 +275,7 @@ export default function AdminOrdersPage() {
               </button>
             </div>
 
-            {/* Quick Status Updater: chỉ hiển thị trạng thái tiếp tục, ẩn các trạng thái đã qua */}
+            {/* Box gộp Trạng Thái Đơn Hàng & Trạng Thái Thanh Toán */}
             {(() => {
               const currentStatus = normalizeOrderStatus(selectedOrder.orderStatus);
               const currentStatusObj = getOrderStatus(currentStatus);
@@ -283,94 +283,97 @@ export default function AdminOrdersPage() {
               const nextStatuses = nextStatusKeys.map((key) => getOrderStatus(key)).filter(Boolean);
 
               return (
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <label className="font-bold text-slate-800 text-xs">Cập Nhật Trạng Thái Đơn Hàng:</label>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-slate-500 font-medium">Trạng thái hiện tại:</span>
-                      <span className={`${currentStatusObj?.badgeClass} px-3 py-1 rounded-full font-bold text-xs shadow-2xs`}>
-                        {currentStatusObj?.label}
-                      </span>
-                    </div>
-                  </div>
-
-                  {nextStatuses.length > 0 ? (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[11px] text-slate-500 font-semibold block">Trạng thái tiếp tục:</span>
-                      <div className="flex flex-wrap gap-2">
-                        {nextStatuses.map((st) => {
-                          const isSelected = tempStatus === st.key;
-
-                          return (
-                            <button
-                              key={st.key}
-                              type="button"
-                              onClick={() => setTempStatus(isSelected ? currentStatus : st.key)}
-                              className={`px-4 py-2 rounded-xl font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                                isSelected
-                                  ? 'bg-[#10243A] text-white border-[#10243A] shadow-md ring-2 ring-[#10243A]/20'
-                                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50'
-                              }`}
-                            >
-                              {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400" />}
-                              <span>{st.label}</span>
-                            </button>
-                          );
-                        })}
+                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x md:divide-slate-200">
+                    {/* Cột trái: Trạng Thái Đơn Hàng */}
+                    <div className="space-y-3 md:pr-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <label className="font-bold text-slate-800 text-xs">Trạng Thái Đơn Hàng:</label>
+                        <span className="font-bold text-slate-800 text-xs">
+                          {currentStatusObj?.label}
+                        </span>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-500 font-medium bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-2">
-                      {currentStatus === 'completed' ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>Đơn hàng đã hoàn tất thành công. Không còn trạng thái tiếp tục.</span>
-                        </>
-                      ) : currentStatus === 'cancelled' ? (
-                        <>
-                          <XCircle className="w-4 h-4 text-red-600 shrink-0" />
-                          <span>Đơn hàng đã bị hủy. Không thể chuyển trạng thái tiếp tục.</span>
-                        </>
+
+                      {nextStatuses.length > 0 ? (
+                        <div className="flex items-center gap-2 flex-wrap pt-0.5 min-h-[34px]">
+                          <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                          <div className="flex flex-wrap items-center gap-2">
+                            {nextStatuses.map((st) => {
+                              const isSelected = tempStatus === st.key;
+
+                              return (
+                                <button
+                                  key={st.key}
+                                  type="button"
+                                  onClick={() => setTempStatus(isSelected ? currentStatus : st.key)}
+                                  className={`px-3.5 py-1.5 rounded-xl font-bold border transition-all cursor-pointer flex items-center gap-1.5 text-xs ${
+                                    isSelected
+                                      ? 'bg-[#10243A] text-white border-[#10243A] shadow-md ring-2 ring-[#10243A]/20'
+                                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                                  <span>{st.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       ) : (
-                        <span>Không còn trạng thái tiếp tục.</span>
+                        <div className="text-xs text-slate-500 font-medium bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-2 min-h-[34px]">
+                          {currentStatus === 'completed' ? (
+                            <>
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span>Đơn hàng đã hoàn tất thành công.</span>
+                            </>
+                          ) : currentStatus === 'cancelled' ? (
+                            <>
+                              <XCircle className="w-4 h-4 text-red-600 shrink-0" />
+                              <span>Đơn hàng đã bị hủy.</span>
+                            </>
+                          ) : (
+                            <span>Không còn trạng thái tiếp tục.</span>
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
+
+                    {/* Cột phải: Trạng Thái Thanh Toán */}
+                    <div className="space-y-3 md:pl-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <label className="font-bold text-slate-800 text-xs">Trạng Thái Thanh Toán:</label>
+                        <span className="font-bold text-slate-800 text-xs">
+                          {(selectedOrder.paymentStatus || 'pending') === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                        </span>
+                      </div>
+
+                      {(selectedOrder.paymentStatus || 'pending') !== 'paid' ? (
+                        <div className="flex items-center justify-end gap-2 flex-wrap pt-0.5 min-h-[34px]">
+                          <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                          <button
+                            type="button"
+                            onClick={() => setTempPayment(tempPayment === 'paid' ? (selectedOrder.paymentStatus || 'pending') : 'paid')}
+                            className={`px-3.5 py-1.5 rounded-xl font-bold border transition-all cursor-pointer flex items-center gap-1.5 text-xs ${
+                              tempPayment === 'paid'
+                                ? 'bg-[#10243A] text-white border-[#10243A] shadow-md ring-2 ring-[#10243A]/20'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50'
+                            }`}
+                          >
+                            {tempPayment === 'paid' && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                            <span>Đã Thanh Toán</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-slate-500 font-medium bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-2 min-h-[34px]">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Đơn hàng đã được thanh toán.</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               );
             })()}
-
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-              <label className="font-bold text-slate-800 block">Trạng Thái Thanh Toán:</label>
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { key: 'pending', label: 'Chưa Thanh Toán', activeClass: 'bg-amber-100 text-amber-900 border-amber-300 ring-2 ring-amber-400/30' },
-                  { key: 'paid', label: 'Đã Thanh Toán', activeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300 ring-2 ring-emerald-400/30' },
-                ].map((status) => {
-                  const isSelected = tempPayment === status.key;
-
-                  return (
-                    <button
-                      key={status.key}
-                      type="button"
-                      onClick={() => setTempPayment(status.key)}
-                      className={`px-3.5 py-2 rounded-xl font-bold border transition-all cursor-pointer ${
-                        isSelected
-                          ? `${status.activeClass} shadow-xs font-black`
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
-                      }`}
-                    >
-                      {status.label}
-                    </button>
-                  );
-                })}
-                {!['pending', 'paid'].includes(tempPayment) && (
-                  <span className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-600">
-                    {tempPayment === 'refunded' ? 'Đã Hoàn Tiền' : 'Thanh Toán Thất Bại'}
-                  </span>
-                )}
-              </div>
-            </div>
 
             {/* Customer Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">

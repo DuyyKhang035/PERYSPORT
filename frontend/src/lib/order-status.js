@@ -15,8 +15,8 @@ export function getNextOrderStatusKeys(status) {
   const currentStatus = normalizeOrderStatus(status);
   const nextStatuses = {
     pending: ['ready_to_ship', 'cancelled'],
-    ready_to_ship: ['shipping', 'cancelled'],
-    shipping: ['delivered', 'cancelled'],
+    ready_to_ship: ['shipping'],
+    shipping: ['delivered'],
     delivered: ['completed'],
     completed: [],
     cancelled: [],

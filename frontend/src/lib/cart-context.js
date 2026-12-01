@@ -75,7 +75,7 @@ export function CartProvider({ children }) {
           sku: variant.sku,
           price: unitPrice,
           originalPrice: variant.originalPrice || product.originalPrice,
-          image: variant.image || product.images?.[0] || '',
+          image: variant.image || '',
           quantity,
           stock: variant.stock,
         };
@@ -152,7 +152,7 @@ export function CartProvider({ children }) {
         size: String(newVariant.size),
         sku: newVariant.sku,
         price: newVariant.price || oldItem.price,
-        image: newVariant.image || oldItem.image,
+        image: newVariant.image || '',
         stock: newVariant.stock,
         quantity: mergedQty,
       };

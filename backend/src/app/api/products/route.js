@@ -108,6 +108,7 @@ export async function GET(req) {
     else if (sortParam === 'price-desc')  sortObj = { salePrice: -1 };
     else if (sortParam === 'best-selling') sortObj = { soldCount: -1 };
     else if (sortParam === 'featured')    sortObj = { isFeatured: -1, createdAt: -1 };
+    else if (sortParam === 'newest')      sortObj = { createdAt: -1 };
     // discount-desc: sắp xếp sau khi tính % (xử lý phía dưới)
 
     const total = await Product.countDocuments(filter);

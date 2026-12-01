@@ -7,9 +7,9 @@ import { getAdminSession } from '@/lib/auth';
 const ORDER_STATUSES = ['pending', 'ready_to_ship', 'shipping', 'delivered', 'completed', 'cancelled'];
 const NEXT_ORDER_STATUSES = {
   pending: ['ready_to_ship', 'cancelled'],
-  confirmed: ['shipping', 'cancelled'],
-  ready_to_ship: ['shipping', 'cancelled'],
-  shipping: ['delivered', 'cancelled'],
+  confirmed: ['shipping'],
+  ready_to_ship: ['shipping'],
+  shipping: ['delivered'],
   delivered: ['completed'],
   completed: [],
   cancelled: [],

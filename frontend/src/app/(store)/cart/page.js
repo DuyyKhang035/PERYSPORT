@@ -5,17 +5,42 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/store/layout/Header';
 import Footer from '@/components/store/layout/Footer';
-import CartDrawer from '@/components/store/cart/CartDrawer';
+import CartDrawer, { VariantEditModal } from '@/components/store/cart/CartDrawer';
 import { useCart } from '@/lib/cart-context';
 import { formatVND } from '@/lib/utils';
-import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Loader2 } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Loader2, Pencil } from 'lucide-react';
 import YeuCauDangNhapModal from '@/components/store/LoginRequiredModal';
 
 export default function CartPage() {
   const router = useRouter();
-  const { cartItems, updateQuantity, removeFromCart, cartSubtotal, cartCount, clearCart } = useCart();
+  const { cartItems, updateQuantity, removeFromCart, cartSubtotal, cartCount, clearCart, changeVariant } = useCart();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+
+  const handleOpenEdit = async (item) => {
+    try {
+      const res = await fetch(`/api/products/${item.slug}`);
+      if (!res.ok) throw new Error('Không lấy được thông tin sản phẩm');
+      const json = await res.json();
+      const productData = json.data || json;
+      const variants = productData.variants || [];
+      setEditingItem({ ...item, _variants: variants });
+    } catch (err) {
+      console.error('handleOpenEdit error:', err);
+      setEditingItem({ ...item, _variants: [] });
+    }
+  };
+
+  const handleVariantUpdate = (newColor, newSize) => {
+    if (!editingItem) return;
+    try {
+      changeVariant(editingItem.sku, editingItem._variants, newColor, newSize);
+      setEditingItem(null);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   const handleCheckoutClick = async (e) => {
     e.preventDefault();
@@ -92,8 +117,16 @@ export default function CartPage() {
                           {item.productName}
                         </h3>
                       </Link>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Màu: <strong>{item.color}</strong> | Size: <strong>{item.size}</strong>
+                      <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>Màu: <strong>{item.color}</strong> | Size: <strong>{item.size}</strong></span>
+                        <button
+                          onClick={() => handleOpenEdit(item)}
+                          aria-label="Chỉnh sửa màu và size"
+                          className="inline-flex items-center text-slate-400 hover:text-[#F97316] transition-colors cursor-pointer"
+                          title="Đổi màu sắc / kích cỡ"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
                       </p>
                       <p className="text-[10px] text-slate-400 font-mono">SKU: {item.sku}</p>
                     </div>
@@ -205,6 +238,15 @@ export default function CartPage() {
         onClose={() => setShowLoginModal(false)}
         redirectUrl="/checkout"
       />
+
+      {/* Modal chỉnh sửa biến thể trực tiếp trong giỏ */}
+      {editingItem && (
+        <VariantEditModal
+          item={editingItem}
+          onClose={() => setEditingItem(null)}
+          onUpdate={handleVariantUpdate}
+        />
+      )}
     </div>
   );
 }

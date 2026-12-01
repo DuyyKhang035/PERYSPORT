@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import ProductCard from '@/components/store/product/ProductCard';
@@ -13,32 +13,40 @@ export default function BrandShowcase({ brands = [] }) {
 
   const activeBrand = brands.find((b) => b._id === activeId) || null;
 
-  const fetchProducts = useCallback(async (brandSlug) => {
-    setLoading(true);
-    try {
-      const url = brandSlug
-        ? `/api/products?brand=${brandSlug}&limit=4&sort=best-selling`
-        : `/api/products?limit=5&sort=best-selling`;
-      const res = await fetch(url);
-      const data = await res.json();
-      setProducts(data.data || []);
-    } catch {
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   // Load sản phẩm khi tab thay đổi
   useEffect(() => {
-    fetchProducts(activeBrand?.slug || null);
-  }, [activeBrand, fetchProducts]);
+    let ignore = false;
+    async function loadProducts() {
+      setLoading(true);
+      try {
+        const brandSlug = activeBrand?.slug || null;
+        const url = brandSlug
+          ? `/api/products?brand=${brandSlug}&limit=5&sort=newest`
+          : `/api/products?limit=5&sort=newest`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!ignore) {
+          setProducts(data.data || []);
+        }
+      } catch {
+        if (!ignore) setProducts([]);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+
+    loadProducts();
+
+    return () => {
+      ignore = true;
+    };
+  }, [activeBrand]);
 
   if (brands.length === 0) return null;
 
   const viewAllHref = activeBrand
-    ? `/products?brand=${activeBrand.slug}`
-    : '/products';
+    ? `/products?brand=${activeBrand.slug}&sort=newest`
+    : '/products?sort=newest';
 
   return (
     <section className="py-14 bg-[#F5F7FA]">
@@ -46,7 +54,7 @@ export default function BrandShowcase({ brands = [] }) {
 
         {/* Tiêu đề */}
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-black text-[#10243A] mb-2">Thương Hiệu Nổi Bật</h2>
+          <h2 className="text-2xl font-black text-[#10243A] mb-2">Sản Phẩm Theo Thương Hiệu</h2>
           <p className="text-xs text-slate-500">Sản phẩm chính hãng từ thương hiệu giày thể thao hàng đầu</p>
         </div>
 
@@ -84,11 +92,10 @@ export default function BrandShowcase({ brands = [] }) {
           </div>
         ) : products.length > 0 ? (
           <>
-            <div className={`grid gap-6 ${
-              products.length <= 4
-                ? 'grid-cols-2 sm:grid-cols-2 md:grid-cols-4'
-                : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
-            }`}>
+            <div className={`grid gap-6 ${products.length <= 4
+              ? 'grid-cols-2 sm:grid-cols-2 md:grid-cols-4'
+              : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
+              }`}>
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
