@@ -1,6 +1,11 @@
+require('dotenv').config({ path: '.env.local' });
 const mongoose = require('mongoose');
 
-const uri = 'mongodb+srv://vok6863_db_user:vophucduykhang123456789a@cluster0.rqixqwk.mongodb.net/pery_sport?retryWrites=true&w=majority';
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error('MONGODB_URI is required in backend/.env.local');
+}
 
 // Bản đồ ảnh bổ sung cho 2 biến thể màu (Cam Pery & Trắng Xám) cho từng sản phẩm
 const extraImagesBySlug = {

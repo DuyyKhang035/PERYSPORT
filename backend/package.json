@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start -p 4000",
     "seed": "node scripts/seed.js",
+    "update:5-colors": "node scripts/update-5-color-variants.js",
     "update-images": "node scripts/update-images.mjs"
   },
   "dependencies": {

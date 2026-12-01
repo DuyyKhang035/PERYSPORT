@@ -207,6 +207,8 @@ async function seed() {
       { name: 'Đen Navy', code: '#10243A' },
       { name: 'Cam Pery', code: '#F97316' },
       { name: 'Trắng Xám', code: '#E2E8F0' },
+      { name: 'Xanh Cobalt', code: '#1D4ED8' },
+      { name: 'Đỏ Ruby', code: '#DC2626' },
     ];
     const sizes = ['39', '40', '41', '42', '43'];
 
@@ -217,7 +219,9 @@ async function seed() {
       const imgMain = productImages[p.slug] || sampleImages[p.imgIdx];
       const imgAlt1 = sampleImages[(p.imgIdx + 1) % sampleImages.length];
       const imgAlt2 = sampleImages[(p.imgIdx + 2) % sampleImages.length];
-      const images = productImages[p.slug] ? [imgMain] : [imgMain, imgAlt1, imgAlt2];
+      const imgAlt3 = sampleImages[(p.imgIdx + 3) % sampleImages.length];
+      const imgAlt4 = sampleImages[(p.imgIdx + 4) % sampleImages.length];
+      const images = [imgMain, imgAlt1, imgAlt2, imgAlt3, imgAlt4];
 
       for (let cIdx = 0; cIdx < colors.length; cIdx++) {
         const c = colors[cIdx];
@@ -234,7 +238,7 @@ async function seed() {
             price: p.basePrice,
             originalPrice: Math.round(p.basePrice * 1.15),
             stock: stockVal,
-            image: '',
+            image: images[cIdx],
           });
         }
       }

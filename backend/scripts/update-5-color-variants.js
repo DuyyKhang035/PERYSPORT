@@ -1,6 +1,11 @@
+require('dotenv').config({ path: '.env.local' });
 const mongoose = require('mongoose');
 
-const uri = 'mongodb+srv://vok6863_db_user:vophucduykhang123456789a@cluster0.rqixqwk.mongodb.net/pery_sport?retryWrites=true&w=majority';
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error('MONGODB_URI is required in backend/.env.local');
+}
 
 // 5 cấu hình màu sắc chính thức
 const colorsConfig = [
@@ -147,7 +152,7 @@ async function update5Colors() {
     const newVariants = [];
     const skuPrefix = slug.toUpperCase().substring(0, 8).replace(/[^A-Z0-9]/g, '');
 
-    for (const c of colorsConfig) {
+    for (const [colorIndex, c] of colorsConfig.entries()) {
       for (const s of sizes) {
         // Tìm variant cũ nếu đã có để giữ nguyên tồn kho
         const oldVar = product.variants?.find((v) => v.color === c.name && String(v.size) === String(s));
@@ -162,7 +167,7 @@ async function update5Colors() {
           price: product.salePrice || basePrice,
           originalPrice: product.originalPrice || Math.round(basePrice * 1.15),
           stock: stock > 0 ? stock : 15,
-          image: '',
+          image: allImages[colorIndex],
           _id: oldVar?._id || new mongoose.Types.ObjectId(),
         });
       }
