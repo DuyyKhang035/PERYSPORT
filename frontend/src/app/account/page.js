@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   User, Mail, Phone, MapPin, Calendar, Edit3, Save, X,
   Lock, ShoppingBag, Store, LogOut, CheckCircle, AlertCircle, Loader2, Shield, Star, XCircle, CreditCard,
 } from 'lucide-react';
 import { ORDER_STATUSES, normalizeOrderStatus, getOrderStatus } from '@/lib/order-status';
+import { useCart } from '@/lib/cart-context';
 
 const GENDER_LABEL = { male: 'Nam', female: 'Nữ', other: 'Khác', '': 'Chưa cập nhật' };
 const ORDER_STATUS = { all: 'Tất cả', ...Object.fromEntries(ORDER_STATUSES.map(({ key, label }) => [key, label])) };
@@ -51,11 +52,25 @@ const formFromUser = (u) => ({
   gender: u.gender || '',
 });
 
-export default function ProfilePage() {
+function ProfileContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get('section');
+  const paymentParam = searchParams.get('payment');
+  const orderCodeParam = searchParams.get('orderCode');
+  const shouldOpenOrders = sectionParam === 'orders' || Boolean(paymentParam);
+
+  const { clearCart } = useCart();
+  const clearCartRef = useRef(clearCart);
+  const handledPaymentRef = useRef(false);
+
+  useEffect(() => {
+    clearCartRef.current = clearCart;
+  }, [clearCart]);
+
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [section, setSection] = useState('info'); // info | orders | password
+  const [section, setSection] = useState(shouldOpenOrders ? 'orders' : 'info'); // info | orders | password
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState({ show: false, msg: '', type: 'success' });
@@ -129,21 +144,6 @@ export default function ProfilePage() {
     setTimeout(() => setToast({ show: false, msg: '', type: 'success' }), 3000);
   }, []);
 
-  useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) {
-          setUser(data.user);
-          setForm(formFromUser(data.user));
-        } else {
-          router.push('/login');
-        }
-      })
-      .catch(() => router.push('/login'))
-      .finally(() => setLoading(false));
-  }, [router]);
-
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
     try {
@@ -160,6 +160,40 @@ export default function ProfilePage() {
       setOrdersLoading(false);
     }
   }, [router, showToast]);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success) {
+          setUser(data.user);
+          setForm(formFromUser(data.user));
+          if (shouldOpenOrders) {
+            setSection('orders');
+            loadOrders();
+          }
+          if (paymentParam && !handledPaymentRef.current) {
+            handledPaymentRef.current = true;
+            if (paymentParam === 'paid') {
+              clearCartRef.current();
+              showToast(`Thanh toán VNPay thành công! Đơn hàng ${orderCodeParam || ''} đã được xác nhận.`);
+            } else if (paymentParam === 'failed') {
+              showToast(`Bạn đã hủy thanh toán VNPay. Đơn hàng ${orderCodeParam || ''} đã được hủy.`, 'error');
+            } else {
+              showToast('Không thể xác nhận giao dịch thanh toán VNPay.', 'error');
+            }
+            window.history.replaceState(null, '', '/account?section=orders');
+          }
+        } else {
+          const loginTarget = shouldOpenOrders
+            ? `/login?redirect=${encodeURIComponent('/account?section=orders')}`
+            : '/login';
+          router.push(loginTarget);
+        }
+      })
+      .catch(() => router.push('/login'))
+      .finally(() => setLoading(false));
+  }, [router, shouldOpenOrders, paymentParam, orderCodeParam, loadOrders, showToast]);
 
   const openSection = (name) => {
     setSection(name);
@@ -586,7 +620,11 @@ export default function ProfilePage() {
                                   className="text-[10px] font-semibold px-2 py-0.5 rounded-md"
                                   style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#AEAEAE' }}
                                 >
-                                  {o.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản QR' : o.paymentMethod}
+                                  {o.paymentMethod === 'VNPAY'
+                                    ? 'VNPay'
+                                    : o.paymentMethod === 'BANK_TRANSFER'
+                                      ? 'Chuyển khoản QR'
+                                      : o.paymentMethod}
                                 </span>
                               )}
                               <span
@@ -806,5 +844,19 @@ export default function ProfilePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#0C0F14' }}>
+          <Loader2 className="w-8 h-8 animate-spin text-[#D17842]" />
+        </div>
+      }
+    >
+      <ProfileContent />
+    </Suspense>
   );
 }

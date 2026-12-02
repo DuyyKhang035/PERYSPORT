@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/database';
 import Order from '@/lib/models/Order';
 import Product from '@/lib/models/Product';
+import '@/lib/models/Promotion';
 import { getAdminSession } from '@/lib/auth';
 import { generateOrderCode, calculateDiscount } from '@/lib/utils';
+import { createVnpayPaymentUrl, getClientIp, getVnpayConfig } from '@/lib/vnpay';
 
 export async function GET(req) {
   try {
@@ -73,10 +75,30 @@ export async function POST(req) {
     await connectToDatabase();
     const body = await req.json();
 
-    const { customerName, customerPhone, customerEmail, shippingAddress, note, paymentMethod, items } = body;
+    const {
+      customerName,
+      customerPhone,
+      customerEmail,
+      shippingAddress,
+      note,
+      paymentMethod = 'COD',
+      items,
+    } = body;
 
     if (!customerName || !customerPhone || !customerEmail || !shippingAddress || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ success: false, message: 'Vui lòng cung cấp đầy đủ thông tin giao hàng và sản phẩm' }, { status: 400 });
+    }
+
+    if (!['COD', 'VNPAY'].includes(paymentMethod)) {
+      return NextResponse.json({ success: false, message: 'Phương thức thanh toán không hợp lệ' }, { status: 400 });
+    }
+
+    if (paymentMethod === 'VNPAY') {
+      try {
+        getVnpayConfig();
+      } catch (error) {
+        return NextResponse.json({ success: false, message: error.message }, { status: 503 });
+      }
     }
 
     const now = new Date();
@@ -198,7 +220,7 @@ export async function POST(req) {
     const shippingFee = 0;
     const totalAmount = subtotal - totalDiscount + shippingFee;
 
-    const order = await Order.create({
+    const orderValues = {
       orderCode,
       customerName,
       customerPhone,
@@ -210,16 +232,29 @@ export async function POST(req) {
       discountAmount: totalDiscount,
       shippingFee,
       totalAmount,
-      paymentMethod: paymentMethod || 'COD',
+      paymentMethod,
       paymentStatus: 'pending',
       orderStatus: 'pending',
       soldCountUpdated: true,
-    });
+    };
+    const vnpayTxnRef = paymentMethod === 'VNPAY'
+      ? `${Date.now()}${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
+      : undefined;
+    if (vnpayTxnRef) orderValues.vnpayTxnRef = vnpayTxnRef;
+
+    const order = await Order.create(orderValues);
+    const paymentUrl = paymentMethod === 'VNPAY'
+      ? createVnpayPaymentUrl({
+          order,
+          txnRef: vnpayTxnRef,
+          clientIp: getClientIp(req),
+        })
+      : null;
 
     return NextResponse.json({
       success: true,
       message: 'Đặt hàng thành công',
-      data: order,
+      data: { ...order.toObject(), paymentUrl },
     }, { status: 201 });
   } catch (error) {
     console.error('Create order error:', error);

@@ -27,7 +27,7 @@ Hệ thống E-Commerce thương mại điện tử chuyên nghiệp bán giày 
 - **Giỏ Hàng & Thanh Toán (Cart & Checkout)**:
   - CartDrawer slide-over góc phải màn hình, tính toán tổng tiền và tiến trình Miễn Phí Giao Hàng.
   - Kiểm tra & xác thực lại giá bán, tồn kho và khuyến mãi ở phía Server (`/api/checkout/validate`) để ngăn chặn can thiệp giá từ Client.
-  - Đặt hàng COD hoặc Chuyển khoản QR code.
+  - Đặt hàng COD hoặc thanh toán qua VNPay.
   - Khởi tạo mã đơn hàng chuẩn format `PS-YYYYMMDD-XXXX`.
   - Giảm tồn kho nguyên tử (`$inc: { stock: -qty }`) và tăng `soldCount`.
 - **Trang Xác Nhận Đơn Hàng & Tra Cứu (Order Success & Lookup)**:
@@ -133,6 +133,32 @@ npm run dev
 ```
 Truy cập giao diện cửa hàng tại: `http://localhost:3000` (frontend). API chạy tại `http://localhost:4000` (backend).  
 Truy cập trang đăng nhập Admin tại: `http://localhost:3000/admin/login`
+
+### Cấu Hình Thanh Toán VNPay
+
+Thêm các biến sau vào `backend/.env.local`:
+
+```bash
+VNPAY_TMN_CODE=ma_terminal_tu_vnpay
+VNPAY_HASH_SECRET=hash_secret_tu_vnpay
+VNPAY_PAYMENT_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+VNPAY_RETURN_URL=https://public-domain.example/api/payment/vnpay/return
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+Cấu hình IPN URL cho VNPay theo cùng domain:
+
+```text
+https://public-domain.example/api/payment/vnpay/ipn
+```
+
+Khi phát triển local, chạy backend ở cổng `4000`, sau đó dùng ngrok:
+
+```bash
+ngrok http 4000
+```
+
+Thay `public-domain.example` trong hai URL trên bằng URL HTTPS mà ngrok cung cấp. Không commit `VNPAY_HASH_SECRET` hoặc token ngrok lên Git.
 
 ### 6. Biên Dịch Build Production
 ```bash

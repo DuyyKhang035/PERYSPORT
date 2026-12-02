@@ -69,8 +69,29 @@ const OrderSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['COD', 'BANK_TRANSFER', 'MOMO'],
+      enum: ['COD', 'BANK_TRANSFER', 'VNPAY', 'MOMO'],
       default: 'COD',
+    },
+    vnpayTxnRef: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    paymentTransactionId: {
+      type: String,
+      default: '',
+    },
+    paymentBankCode: {
+      type: String,
+      default: '',
+    },
+    paymentResponseCode: {
+      type: String,
+      default: '',
+    },
+    paidAt: {
+      type: Date,
+      default: null,
     },
     paymentStatus: {
       type: String,

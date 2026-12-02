@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Header from '@/components/store/layout/Header';
 import Footer from '@/components/store/layout/Footer';
 import CartDrawer from '@/components/store/cart/CartDrawer';
+import { useCart } from '@/lib/cart-context';
 import { formatVND, formatDateTime } from '@/lib/utils';
 import { CheckCircle2, Package, Phone, Mail, MapPin, ArrowRight, Search } from 'lucide-react';
 
@@ -13,6 +14,13 @@ function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get('orderCode');
   const phone = searchParams.get('phone');
+  const payment = searchParams.get('payment');
+  const { clearCart } = useCart();
+  const clearCartRef = useRef(clearCart);
+
+  useEffect(() => {
+    clearCartRef.current = clearCart;
+  }, [clearCart]);
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +40,9 @@ function OrderSuccessContent() {
         const data = await res.json();
         if (data.success) {
           setOrder(data.data);
+          if (data.data.paymentMethod === 'VNPAY' && data.data.paymentStatus === 'paid') {
+            clearCartRef.current();
+          }
         }
       } catch (e) {
         console.error('Error fetching order confirmation:', e);
@@ -42,16 +53,34 @@ function OrderSuccessContent() {
     fetchOrder();
   }, [orderCode, phone]);
 
+  const isVnpay = order?.paymentMethod === 'VNPAY';
+  const vnpayStatus = order?.paymentStatus || payment;
+  const isPaymentFailed = isVnpay && vnpayStatus === 'failed';
+  const isPaymentPending = isVnpay && vnpayStatus !== 'paid' && !isPaymentFailed;
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-      <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+      <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce ${
+        isPaymentFailed ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'
+      }`}>
         <CheckCircle2 className="w-10 h-10" />
       </div>
 
-      <span className="text-xs font-bold uppercase tracking-widest text-emerald-600">ĐẶT HÀNG THÀNH CÔNG</span>
-      <h1 className="text-2xl md:text-3xl font-black text-[#10243A] mt-1 mb-2">Cảm Ơn Quý Khách Đã Mua Sắm!</h1>
+      <span className={`text-xs font-bold uppercase tracking-widest ${
+        isPaymentFailed ? 'text-red-600' : 'text-emerald-600'
+      }`}>
+        {isPaymentFailed ? 'THANH TOÁN CHƯA THÀNH CÔNG' : isPaymentPending ? 'ĐANG XÁC NHẬN THANH TOÁN' : 'ĐẶT HÀNG THÀNH CÔNG'}
+      </span>
+      <h1 className="text-2xl md:text-3xl font-black text-[#10243A] mt-1 mb-2">
+        {isPaymentFailed ? 'Giao Dịch VNPay Không Thành Công' : isPaymentPending ? 'Đang Xác Nhận Giao Dịch VNPay' : 'Cảm Ơn Quý Khách Đã Mua Sắm!'}
+      </h1>
       <p className="text-xs text-slate-500 max-w-md mx-auto mb-8">
-        Mã đơn hàng của bạn là <strong className="text-[#F97316] font-mono text-sm">{orderCode}</strong>. Nhân viên PERY SPORT sẽ liên hệ xác nhận đơn hàng trong thời gian sớm nhất.
+        Mã đơn hàng của bạn là <strong className="text-[#F97316] font-mono text-sm">{orderCode}</strong>.{' '}
+        {isPaymentFailed
+          ? 'Đơn hàng đã được hủy và tồn kho đã được hoàn lại. Vui lòng đặt hàng và thanh toán lại.'
+          : isPaymentPending
+            ? 'Hệ thống đang chờ kết quả cuối cùng từ VNPay. Bạn có thể dùng trang tra cứu đơn hàng để kiểm tra sau.'
+            : 'Nhân viên PERY SPORT sẽ liên hệ xác nhận đơn hàng trong thời gian sớm nhất.'}
       </p>
 
       {order && (
@@ -78,7 +107,13 @@ function OrderSuccessContent() {
             <div>
               <p className="font-bold text-slate-800 mb-1">Địa Chỉ & Giao Hàng:</p>
               <p><strong>Địa chỉ:</strong> {order.shippingAddress}</p>
-              <p><strong>Thanh toán:</strong> {order.paymentMethod === 'COD' ? 'Thanh toán COD khi nhận hàng' : 'Chuyển khoản QR'}</p>
+              <p><strong>Thanh toán:</strong> {
+                order.paymentMethod === 'COD'
+                  ? 'Thanh toán COD khi nhận hàng'
+                  : order.paymentMethod === 'VNPAY'
+                    ? 'Thanh toán qua VNPay'
+                    : 'Chuyển khoản QR'
+              }</p>
             </div>
           </div>
 
@@ -110,6 +145,12 @@ function OrderSuccessContent() {
       )}
 
       <div className="flex flex-col sm:flex-row justify-center gap-3">
+        <Link
+          href="/account?section=orders"
+          className="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-6 py-3.5 rounded-xl transition-colors"
+        >
+          <Package className="w-4 h-4" /> Xem Đơn Hàng Của Tôi
+        </Link>
         <Link
           href={`/order-lookup?orderCode=${orderCode}&contact=${encodeURIComponent(phone || '')}`}
           className="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-6 py-3.5 rounded-xl transition-colors"

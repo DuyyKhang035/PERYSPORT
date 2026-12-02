@@ -202,6 +202,11 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (data.success && data.data) {
+        if (data.data.paymentMethod === 'VNPAY' && data.data.paymentUrl) {
+          window.location.assign(data.data.paymentUrl);
+          return;
+        }
+
         clearCart();
         router.push(`/order-success?orderCode=${data.data.orderCode}&phone=${encodeURIComponent(formData.customerPhone)}`);
       } else {
@@ -388,22 +393,22 @@ export default function CheckoutPage() {
                 </label>
 
                 <label className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${
-                  formData.paymentMethod === 'BANK_TRANSFER' ? 'border-[#F97316] bg-orange-50/50 shadow-xs' : 'border-slate-200 bg-white'
+                  formData.paymentMethod === 'VNPAY' ? 'border-[#F97316] bg-orange-50/50 shadow-xs' : 'border-slate-200 bg-white'
                 }`}>
                   <input
                     type="radio"
                     name="paymentMethod"
-                    value="BANK_TRANSFER"
-                    checked={formData.paymentMethod === 'BANK_TRANSFER'}
-                    onChange={() => setFormData({ ...formData, paymentMethod: 'BANK_TRANSFER' })}
+                    value="VNPAY"
+                    checked={formData.paymentMethod === 'VNPAY'}
+                    onChange={() => setFormData({ ...formData, paymentMethod: 'VNPAY' })}
                     className="mt-1 accent-[#F97316]"
                   />
                   <div>
                     <span className="text-xs font-bold text-[#10243A] block">
-                      Chuyển khoản Ngân hàng (QR Code)
+                      Thanh toán qua VNPay
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Chuyển khoản nhanh qua quét mã VietQR ngân hàng sau khi xác nhận đơn.
+                      Thanh toán an toàn qua thẻ ATM, tài khoản ngân hàng hoặc mã VNPAY-QR.
                     </span>
                   </div>
                 </label>
@@ -464,7 +469,11 @@ export default function CheckoutPage() {
                 disabled={submitting || loading}
                 className="w-full py-4 bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-extrabold uppercase tracking-wider rounded-xl shadow-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {submitting ? 'Đang Xử Lý Đơn Hàng...' : 'Xác Nhận Đặt Hàng Ngay'}
+                {submitting
+                  ? 'Đang Xử Lý Đơn Hàng...'
+                  : formData.paymentMethod === 'VNPAY'
+                    ? 'Tiếp Tục Thanh Toán VNPay'
+                    : 'Xác Nhận Đặt Hàng Ngay'}
               </button>
 
               <div className="pt-2 text-[11px] text-slate-400 space-y-1.5 text-center">
