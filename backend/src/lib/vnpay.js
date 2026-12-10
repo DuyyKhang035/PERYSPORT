@@ -44,10 +44,12 @@ function createVnpayClient() {
   });
 }
 
-export function createVnpayPaymentUrl({ order, txnRef, clientIp }) {
+export function createVnpayPaymentUrl({ order, txnRef, clientIp, bankCode }) {
   const config = getVnpayConfig();
   const now = new Date();
-  return createVnpayClient().buildPaymentUrl({
+  const resolvedBankCode = bankCode ?? (process.env.VNPAY_BANK_CODE || 'VNPAYEWALLET');
+
+  const payload = {
     vnp_Amount: order.totalAmount,
     vnp_IpAddr: clientIp || '127.0.0.1',
     vnp_ReturnUrl: config.returnUrl,
@@ -55,7 +57,13 @@ export function createVnpayPaymentUrl({ order, txnRef, clientIp }) {
     vnp_OrderInfo: `Thanh toan don hang ${order.orderCode}`,
     vnp_CreateDate: dateFormat(now),
     vnp_ExpireDate: dateFormat(new Date(now.getTime() + 15 * 60 * 1000)),
-  });
+  };
+
+  if (resolvedBankCode) {
+    payload.vnp_BankCode = resolvedBankCode;
+  }
+
+  return createVnpayClient().buildPaymentUrl(payload);
 }
 
 export function verifyVnpayParams(params) {

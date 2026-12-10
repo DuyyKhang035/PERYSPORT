@@ -7,10 +7,14 @@
     "build": "next build",
     "start": "next start -p 4000",
     "seed": "node scripts/seed.js",
+    "sync:atlas-to-local": "node scripts/sync-atlas-to-local.js",
+    "sync:uploads": "node scripts/sync-uploads-to-mongo.js",
+    "sync:product-images": "node scripts/sync-product-images-from-uploads.js",
     "update:5-colors": "node scripts/update-5-color-variants.js",
     "update-images": "node scripts/update-images.mjs"
   },
   "dependencies": {
+    "@composio/core": "^0.33.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.4",
     "jsonwebtoken": "^9.0.3",

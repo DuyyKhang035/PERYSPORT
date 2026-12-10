@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, Trash2, Upload, Check, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Check, RefreshCw } from 'lucide-react';
 import { slugify } from '@/lib/utils';
 
 export default function NewProductPage() {
@@ -21,7 +21,7 @@ export default function NewProductPage() {
     brand: '',
     categories: [],
     description: '',
-    images: [''],
+    images: [],
     originalPrice: 1500000,
     salePrice: 1500000,
     promotion: '',
@@ -123,41 +123,6 @@ export default function NewProductPage() {
     });
   };
 
-  const handleAddImageInput = () => {
-    setForm((prev) => ({ ...prev, images: [...prev.images, ''] }));
-  };
-
-  const handleRemoveImageInput = (idx) => {
-    setForm((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== idx),
-    }));
-  };
-
-  const handleImageUpload = async (e, idx) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-
-      if (data.success) {
-        setForm((prev) => {
-          const imgs = [...prev.images];
-          imgs[idx] = data.url;
-          return { ...prev, images: imgs };
-        });
-      } else {
-        alert(data.message);
-      }
-    } catch (err) {
-      alert('Lỗi tải ảnh');
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.brand) {
@@ -171,10 +136,26 @@ export default function NewProductPage() {
 
     setSubmitting(true);
     try {
+      const normalizedVariants = form.variants.map((v) => {
+        const cleanImg = (v.image || '').trim();
+        return {
+          ...v,
+          image: cleanImg,
+          images: cleanImg ? [cleanImg] : [],
+        };
+      });
+      const derivedImages = Array.from(
+        new Set(normalizedVariants.map((v) => v.image).filter(Boolean))
+      );
+
       const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          images: derivedImages,
+          variants: normalizedVariants,
+        }),
       });
 
       const data = await res.json();
@@ -344,61 +325,16 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      {/* Images Section */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-4 text-xs">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h2 className="text-base font-black text-[#10243A]">2. Thư Viện Hình Ảnh</h2>
-          <button
-            type="button"
-            onClick={handleAddImageInput}
-            className="text-xs font-bold text-[#F97316] hover:underline flex items-center gap-1"
-          >
-            <Plus className="w-4 h-4" /> Thêm đường dẫn ảnh
-          </button>
-        </div>
-
-        <div className="space-y-3">
-          {form.images.map((imgUrl, idx) => (
-            <div key={idx} className="flex gap-2 items-center">
-              <input
-                type="text"
-                value={imgUrl}
-                onChange={(e) => {
-                  const imgs = [...form.images];
-                  imgs[idx] = e.target.value;
-                  setForm({ ...form, images: imgs });
-                }}
-                placeholder="https://images.unsplash.com/..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none"
-              />
-              <label className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-3 rounded-xl cursor-pointer font-bold shrink-0">
-                <Upload className="w-4 h-4" />
-                <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, idx)} className="hidden" />
-              </label>
-              {form.images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveImageInput(idx)}
-                  className="p-3 text-red-500 hover:bg-red-50 rounded-xl"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Variants Generator & Matrix */}
       <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-6 text-xs">
         <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">
-          3. Biến Thể Sản Phẩm (Màu Sắc & Size)
+          2. Biến Thể Sản Phẩm (Màu Sắc & Size)
         </h2>
 
-        {/* Builder controls */}
-        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+        {/* Builder controls (ẩn các ô nhập nhanh, chỉ hiển thị nút cam) */}
+        <div className="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
           <span className="font-bold text-slate-800 block">Bộ Tạo Biến Thể Nhanh:</span>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="font-bold text-slate-700 block mb-1">Tên Màu Sắc</label>
@@ -445,15 +381,15 @@ export default function NewProductPage() {
               })}
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={handleGenerateVariants}
-            className="bg-[#F97316] hover:bg-[#EA580C] text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs"
-          >
-            <Plus className="w-4 h-4" /> Thêm Các Biến Thể Này Vào Danh Sách
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleGenerateVariants}
+          className="bg-[#F97316] hover:bg-[#EA580C] text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs"
+        >
+          <Plus className="w-4 h-4" /> Thêm Các Biến Thể Này Vào Danh Sách
+        </button>
 
         {/* Variants Matrix Table */}
         {form.variants.length > 0 && (
@@ -473,11 +409,25 @@ export default function NewProductPage() {
               <tbody className="divide-y divide-slate-100 font-medium">
                 {form.variants.map((v, i) => (
                   <tr key={i}>
-                    <td className="p-3 font-bold text-[#10243A]">{v.color}</td>
-                    <td className="p-3 font-bold">{v.size}</td>
                     <td className="p-3">
                       <input
-                        type="url"
+                        type="text"
+                        value={v.color}
+                        onChange={(e) => handleUpdateVariant(i, 'color', e.target.value)}
+                        className="bg-slate-50 border border-slate-200 text-xs font-bold text-[#10243A] rounded-lg p-1.5 w-28"
+                      />
+                    </td>
+                    <td className="p-3">
+                      <input
+                        type="text"
+                        value={v.size}
+                        onChange={(e) => handleUpdateVariant(i, 'size', e.target.value)}
+                        className="bg-slate-50 border border-slate-200 text-xs font-bold rounded-lg p-1.5 w-16"
+                      />
+                    </td>
+                    <td className="p-3">
+                      <input
+                        type="text"
                         value={v.image || ''}
                         onChange={(e) => handleUpdateVariant(i, 'image', e.target.value)}
                         placeholder={`Ảnh đúng màu ${v.color}`}
@@ -527,7 +477,7 @@ export default function NewProductPage() {
 
       {/* Controls & SEO */}
       <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-4 text-xs">
-        <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">4. Trạng Thái & SEO</h2>
+        <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">3. Trạng Thái & SEO</h2>
 
         <div className="flex gap-6">
           <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">

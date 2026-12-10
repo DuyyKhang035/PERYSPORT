@@ -2,6 +2,7 @@ require('dotenv').config({ path: '.env.local' });
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { MongoMemoryServer } = require('mongodb-memory-server');
+const { listUploadFiles, resolveColorImages } = require('./lib/product-upload-images');
 
 let MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/pery_sport';
 
@@ -21,6 +22,7 @@ const VariantSchema = new mongoose.Schema({
   originalPrice: Number,
   stock: Number,
   image: String,
+  images: [String],
 });
 
 const ProductSchema = new mongoose.Schema({
@@ -212,19 +214,27 @@ async function seed() {
     ];
     const sizes = ['39', '40', '41', '42', '43'];
 
+    const uploadFiles = listUploadFiles();
     const productsToInsert = [];
 
     for (const p of productsConfig) {
       const variants = [];
-      const imgMain = productImages[p.slug] || sampleImages[p.imgIdx];
-      const imgAlt1 = sampleImages[(p.imgIdx + 1) % sampleImages.length];
-      const imgAlt2 = sampleImages[(p.imgIdx + 2) % sampleImages.length];
-      const imgAlt3 = sampleImages[(p.imgIdx + 3) % sampleImages.length];
-      const imgAlt4 = sampleImages[(p.imgIdx + 4) % sampleImages.length];
-      const images = [imgMain, imgAlt1, imgAlt2, imgAlt3, imgAlt4];
+      const fallbackImages = [
+        productImages[p.slug] || sampleImages[p.imgIdx],
+        sampleImages[(p.imgIdx + 1) % sampleImages.length],
+        sampleImages[(p.imgIdx + 2) % sampleImages.length],
+        sampleImages[(p.imgIdx + 3) % sampleImages.length],
+        sampleImages[(p.imgIdx + 4) % sampleImages.length],
+      ];
+      const images = [];
 
       for (let cIdx = 0; cIdx < colors.length; cIdx++) {
         const c = colors[cIdx];
+        const colorUploads = resolveColorImages(p.slug, c.name, uploadFiles);
+        const primaryImg = colorUploads[0] || fallbackImages[cIdx];
+        const variantGallery = [primaryImg];
+        images.push(primaryImg);
+
         for (let sIdx = 0; sIdx < sizes.length; sIdx++) {
           const s = sizes[sIdx];
           const skuCode = `${p.slug.toUpperCase().substring(0, 8)}-${c.name.substring(0, 2).toUpperCase()}-${s}`;
@@ -238,7 +248,8 @@ async function seed() {
             price: p.basePrice,
             originalPrice: Math.round(p.basePrice * 1.15),
             stock: stockVal,
-            image: images[cIdx],
+            image: primaryImg,
+            images: variantGallery,
           });
         }
       }

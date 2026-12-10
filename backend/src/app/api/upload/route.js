@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { saveUpload } from '@/lib/uploads';
 
 export async function POST(req) {
   try {
@@ -20,16 +19,16 @@ export async function POST(req) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-    await mkdir(uploadsDir, { recursive: true });
-
     const filename = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const filePath = path.join(uploadsDir, filename);
-
-    await writeFile(filePath, buffer);
+    const { syncedToMongo } = await saveUpload(filename, buffer, file.type);
     const url = `/uploads/${filename}`;
 
-    return NextResponse.json({ success: true, url, message: 'Tải ảnh lên thành công' });
+    return NextResponse.json({
+      success: true,
+      url,
+      syncedToMongo,
+      message: 'Tải ảnh lên thành công',
+    });
   } catch (error) {
     console.error('Upload image error:', error);
     return NextResponse.json({ success: false, message: 'Lỗi tải ảnh lên' }, { status: 500 });
