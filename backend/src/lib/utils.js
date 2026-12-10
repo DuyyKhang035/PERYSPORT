@@ -41,29 +41,35 @@ export function generateOrderCode(productName = 'PERY', sequence = 1, date = new
 }
 
 export function calculateDiscount(price, promotion) {
-  if (!promotion || !promotion.isActive) return { finalPrice: price, discountAmount: 0, percentage: 0 };
+  const safePrice = Number(price) || 0;
+  if (!promotion || !promotion.isActive || safePrice <= 0) {
+    return { finalPrice: Math.max(0, safePrice), discountAmount: 0, percentage: 0, exactPercentage: 0 };
+  }
 
   const now = new Date();
   if (promotion.startDate && new Date(promotion.startDate) > now) {
-    return { finalPrice: price, discountAmount: 0, percentage: 0 };
+    return { finalPrice: safePrice, discountAmount: 0, percentage: 0, exactPercentage: 0 };
   }
   if (promotion.endDate && new Date(promotion.endDate) < now) {
-    return { finalPrice: price, discountAmount: 0, percentage: 0 };
+    return { finalPrice: safePrice, discountAmount: 0, percentage: 0, exactPercentage: 0 };
   }
 
   let discountAmount = 0;
+  let exactPercentage = 0;
   let percentage = 0;
 
   if (promotion.type === 'percentage') {
-    percentage = promotion.value;
-    discountAmount = Math.round((price * promotion.value) / 100);
+    exactPercentage = Math.min(100, Math.max(0, Number(promotion.value) || 0));
+    discountAmount = Math.round((safePrice * exactPercentage) / 100);
+    percentage = Math.round(exactPercentage);
   } else if (promotion.type === 'fixed') {
-    discountAmount = promotion.value;
-    percentage = Math.round((discountAmount / price) * 100);
+    discountAmount = Math.min(safePrice, Math.max(0, Number(promotion.value) || 0));
+    exactPercentage = (discountAmount / safePrice) * 100;
+    percentage = Math.round(exactPercentage);
   }
 
-  const finalPrice = Math.max(0, price - discountAmount);
-  return { finalPrice, discountAmount, percentage };
+  const finalPrice = Math.max(0, safePrice - discountAmount);
+  return { finalPrice, discountAmount, percentage, exactPercentage };
 }
 
 export function formatDate(dateString) {

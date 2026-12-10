@@ -23,7 +23,8 @@ export async function GET(req) {
     const hotDeal = searchParams.get('hotDeal');
     const featured = searchParams.get('featured');
     const activeOnly = searchParams.get('activeOnly') !== 'false';
-    const sortParam = searchParams.get('sort') || 'newest';
+    const rawSortParam = searchParams.get('sort');
+    const sortParam = rawSortParam || (hotDeal === 'true' ? 'discount-desc' : 'newest');
     const page = parseInt(searchParams.get('page') || '1', 10);
     const limit = parseInt(searchParams.get('limit') || '12', 10);
 
@@ -113,7 +114,7 @@ export async function GET(req) {
 
     const total = await Product.countDocuments(filter);
     const skip = (page - 1) * limit;
-    const sortByDiscount = hotDeal === 'true' || sortParam === 'discount-desc';
+    const needsInMemoryProcess = hotDeal === 'true' || sortParam === 'discount-desc';
 
     let productsQuery = Product.find(filter)
       .populate('brand', 'name slug logo')
@@ -122,7 +123,7 @@ export async function GET(req) {
       .sort(sortObj)
       .lean();
 
-    if (!sortByDiscount) {
+    if (!needsInMemoryProcess) {
       productsQuery = productsQuery.skip(skip).limit(limit);
     }
 
@@ -133,6 +134,7 @@ export async function GET(req) {
     const products = rawProducts.map((p) => {
       let finalPrice = p.salePrice || p.originalPrice;
       let discountPercentage = 0;
+      let exactDiscountPercentage = 0;
       let isPromoActive = false;
 
       if (p.promotion && p.promotion.isActive) {
@@ -143,11 +145,13 @@ export async function GET(req) {
           const calc = calculateDiscount(p.originalPrice, p.promotion);
           finalPrice = calc.finalPrice;
           discountPercentage = calc.percentage;
+          exactDiscountPercentage = calc.exactPercentage;
         }
       }
 
       if (!isPromoActive && p.originalPrice > p.salePrice && p.salePrice > 0) {
-        discountPercentage = Math.round(((p.originalPrice - p.salePrice) / p.originalPrice) * 100);
+        exactDiscountPercentage = ((p.originalPrice - p.salePrice) / p.originalPrice) * 100;
+        discountPercentage = Math.round(exactDiscountPercentage);
         finalPrice = p.salePrice;
       }
 
@@ -157,6 +161,7 @@ export async function GET(req) {
         ...p,
         finalPrice,
         discountPercentage,
+        exactDiscountPercentage,
         isPromoActive,
         totalStock,
       };
@@ -168,16 +173,28 @@ export async function GET(req) {
       processedProducts = processedProducts.filter((p) => (p.discountPercentage || 0) > 0);
     }
 
-    // Nếu là hotDeal hoặc sort=discount-desc: sắp xếp lại theo % giảm giá từ CAO xuống THẤP
-    if (sortByDiscount) {
-      processedProducts.sort((a, b) => {
-        const diff = (b.discountPercentage || 0) - (a.discountPercentage || 0);
-        if (diff !== 0) return diff;
-        return (b.soldCount || 0) - (a.soldCount || 0);
-      });
+    // Sắp xếp lại trong bộ nhớ khi lọc hotDeal hoặc chọn sort=discount-desc
+    if (needsInMemoryProcess) {
+      if (sortParam === 'discount-desc') {
+        processedProducts.sort((a, b) => {
+          const pctDiff = (b.discountPercentage || 0) - (a.discountPercentage || 0);
+          if (pctDiff !== 0) return pctDiff;
+          const exactDiff = (b.exactDiscountPercentage || 0) - (a.exactDiscountPercentage || 0);
+          if (exactDiff !== 0) return exactDiff;
+          return (b.soldCount || 0) - (a.soldCount || 0);
+        });
+      } else if (sortParam === 'price-asc') {
+        processedProducts.sort((a, b) => (a.finalPrice || 0) - (b.finalPrice || 0));
+      } else if (sortParam === 'price-desc') {
+        processedProducts.sort((a, b) => (b.finalPrice || 0) - (a.finalPrice || 0));
+      } else if (sortParam === 'best-selling') {
+        processedProducts.sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0));
+      } else if (sortParam === 'newest') {
+        processedProducts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
     }
-    const paginatedProducts = sortByDiscount ? processedProducts.slice(skip, skip + limit) : processedProducts;
-    const finalTotal = sortByDiscount ? processedProducts.length : total;
+    const paginatedProducts = needsInMemoryProcess ? processedProducts.slice(skip, skip + limit) : processedProducts;
+    const finalTotal = needsInMemoryProcess ? processedProducts.length : total;
 
     return NextResponse.json({
       success: true,

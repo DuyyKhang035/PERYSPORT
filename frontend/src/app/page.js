@@ -37,10 +37,14 @@ async function getHomepageData() {
 export default async function HomePage() {
   const { banners, topSelling, hotDeals, brands, categories, posts } = await getHomepageData();
 
-  // Đảm bảo Hot Deals được sắp xếp theo phần trăm giảm giá từ cao đến thấp
-  const sortedHotDeals = [...hotDeals].sort(
-    (a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0)
-  );
+  // Đảm bảo Hot Deals được sắp xếp theo phần trăm giảm giá từ cao xuống thấp
+  const sortedHotDeals = [...hotDeals].sort((a, b) => {
+    const pctDiff = (b.discountPercentage || 0) - (a.discountPercentage || 0);
+    if (pctDiff !== 0) return pctDiff;
+    const exactDiff = (b.exactDiscountPercentage || 0) - (a.exactDiscountPercentage || 0);
+    if (exactDiff !== 0) return exactDiff;
+    return (b.soldCount || 0) - (a.soldCount || 0);
+  });
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans">
@@ -61,7 +65,7 @@ export default async function HomePage() {
               <div className="flex items-center justify-between pb-6 border-b border-slate-800 mb-8">
                 <h2 className="text-2xl md:text-3xl font-black text-white">Hot Deals</h2>
                 <Link
-                  href="/products?hotDeal=true"
+                  href="/products?hotDeal=true&sort=discount-desc"
                   className="inline-flex items-center gap-1 bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold px-5 py-2.5 rounded-full transition-colors"
                 >
                   Xem thêm <ArrowRight className="w-4 h-4" />

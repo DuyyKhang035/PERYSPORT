@@ -21,9 +21,11 @@ function ProductCatalogContent() {
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
 
+  const searchParamsStr = searchParams.toString();
   const isHotDeal = searchParams.get('hotDeal') === 'true';
 
   // Active filters
+  const [prevSearchParamsStr, setPrevSearchParamsStr] = useState(searchParamsStr);
   const [selectedBrand, setSelectedBrand] = useState(searchParams.get('brand') || '');
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
   const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
@@ -38,9 +40,9 @@ function ProductCatalogContent() {
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Sync filter states when URL searchParams change (e.g. clicking header nav links)
-  // Use searchParams.toString() as dep — the object reference may stay the same across navigations
-  useEffect(() => {
+  // Sync filter states synchronously when URL searchParams change (avoids stale-sort fetch)
+  if (searchParamsStr !== prevSearchParamsStr) {
+    setPrevSearchParamsStr(searchParamsStr);
     setSelectedBrand(searchParams.get('brand') || '');
     setSelectedCategory(searchParams.get('category') || '');
     setMinPrice(searchParams.get('minPrice') || '');
@@ -52,8 +54,7 @@ function ProductCatalogContent() {
       searchParams.get('sort') || (searchParams.get('hotDeal') === 'true' ? 'discount-desc' : 'newest')
     );
     setCurrentPage(parseInt(searchParams.get('page') || '1', 10));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams.toString()]);
+  }
 
   // Fetch filter metadata
   useEffect(() => {
@@ -77,6 +78,8 @@ function ProductCatalogContent() {
 
   // Fetch Products based on filters
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchProducts() {
       setLoading(true);
       try {
@@ -93,21 +96,37 @@ function ProductCatalogContent() {
         params.append('page', currentPage.toString());
         params.append('limit', '12');
 
-        const res = await fetch(`/api/products?${params.toString()}`);
+        const res = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+        });
         const data = await res.json();
 
-        if (data.success) {
-          setProducts(data.data);
+        if (data.success && !controller.signal.aborted) {
+          const items = sortOption === 'discount-desc'
+            ? [...data.data].sort((a, b) => {
+                const pctDiff = (b.discountPercentage || 0) - (a.discountPercentage || 0);
+                if (pctDiff !== 0) return pctDiff;
+                const exactDiff = (b.exactDiscountPercentage || 0) - (a.exactDiscountPercentage || 0);
+                if (exactDiff !== 0) return exactDiff;
+                return (b.soldCount || 0) - (a.soldCount || 0);
+              })
+            : data.data;
+          setProducts(items);
           setPagination(data.pagination);
         }
       } catch (err) {
-        console.error('Error loading products:', err);
+        if (err.name !== 'AbortError') {
+          console.error('Error loading products:', err);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchProducts();
+    return () => controller.abort();
   }, [isHotDeal, selectedBrand, selectedCategory, minPrice, maxPrice, selectedColor, selectedSize, searchQuery, sortOption, currentPage]);
 
   const resetFilters = () => {
