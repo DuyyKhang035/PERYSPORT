@@ -9,6 +9,7 @@ async function syncProductsInDb(conn, label, uploadFiles) {
   let updated = 0;
 
   for (const product of products) {
+    if (!String(product.slug || '').startsWith('pery-')) continue;
     const colorPrimaryMap = new Map();
     const updatedVariants = (product.variants || []).map((variant) => {
       const urls = resolveColorImages(product.slug, variant.color, uploadFiles);

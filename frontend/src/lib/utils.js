@@ -95,3 +95,12 @@ export function formatDateTime(dateString) {
     timeZone: 'Asia/Ho_Chi_Minh',
   }).format(date);
 }
+
+const PRODUCT_IMAGE_VERSION = '20261216';
+
+export function withImageVersion(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.startsWith('/')) return url;
+  if (url.includes('v=')) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${PRODUCT_IMAGE_VERSION}`;
+}

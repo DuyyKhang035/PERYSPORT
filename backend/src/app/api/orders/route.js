@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/database';
 import Order from '@/lib/models/Order';
 import Product from '@/lib/models/Product';
+import Notification from '@/lib/models/Notification';
 import '@/lib/models/Promotion';
-import { getAdminSession } from '@/lib/auth';
+import { getAdminSession, getUserSession } from '@/lib/auth';
 import { generateOrderCode, calculateDiscount } from '@/lib/utils';
 import { createVnpayPaymentUrl, getClientIp, getVnpayConfig } from '@/lib/vnpay';
+import { sendOrderConfirmationEmail } from '@/lib/mailer';
 
 export async function GET(req) {
   try {
@@ -251,8 +253,45 @@ export async function POST(req) {
         })
       : null;
 
+    let emailSent = false;
+    if (paymentMethod === 'COD') {
+      const userSession = await getUserSession();
+      const mailResult = await sendOrderConfirmationEmail({ order });
+      emailSent = Boolean(mailResult?.sent);
+
+      const totalQty = orderItems.reduce((sum, it) => sum + (it.quantity || 0), 0);
+      const formattedTotal = new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND',
+      }).format(totalAmount);
+
+      try {
+        await Notification.create({
+          user: userSession?.id || null,
+          email: String(customerEmail || '').trim().toLowerCase(),
+          type: 'order_success',
+          title: `Đặt hàng thành công #${order.orderCode}`,
+          message: `Đơn hàng gồm ${totalQty} sản phẩm (tổng ${formattedTotal} - COD) đã được tiếp nhận.${emailSent ? ` Email xác nhận đã được gửi tới ${customerEmail}.` : ''}`,
+          link: `/order-success?orderCode=${encodeURIComponent(order.orderCode)}&phone=${encodeURIComponent(customerPhone)}`,
+          meta: {
+            orderCode: order.orderCode,
+            totalAmount,
+            totalQty,
+            paymentMethod: 'COD',
+            shippingAddress,
+            customerEmail,
+          },
+          emailSent,
+          isRead: false,
+        });
+      } catch (notifErr) {
+        console.error('Create order notification error:', notifErr);
+      }
+    }
+
     return NextResponse.json({
       success: true,
+      emailSent,
       message: 'Đặt hàng thành công',
       data: { ...order.toObject(), paymentUrl },
     }, { status: 201 });

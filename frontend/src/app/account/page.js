@@ -175,7 +175,20 @@ function ProfileContent() {
           if (paymentParam && !handledPaymentRef.current) {
             handledPaymentRef.current = true;
             if (paymentParam === 'paid') {
-              clearCartRef.current();
+              let vnpayMode = 'cart';
+              try {
+                vnpayMode = sessionStorage.getItem('pery_vnpay_checkout_mode') || 'cart';
+                sessionStorage.removeItem('pery_vnpay_checkout_mode');
+                if (vnpayMode === 'buy-now') {
+                  sessionStorage.removeItem('pery_buy_now_items');
+                }
+              } catch {
+                // ignore
+              }
+              if (vnpayMode !== 'buy-now') {
+                clearCartRef.current();
+              }
+              window.dispatchEvent(new Event('pery-notifications-updated'));
               showToast(`Thanh toán VNPay thành công! Đơn hàng ${orderCodeParam || ''} đã được xác nhận.`);
             } else if (paymentParam === 'failed') {
               showToast(`Bạn đã hủy thanh toán VNPay. Đơn hàng ${orderCodeParam || ''} đã được hủy.`, 'error');
@@ -248,7 +261,8 @@ function ProfileContent() {
       if (data.success) {
         setSection('info');
         setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-        showToast('Đổi mật khẩu thành công!');
+        window.dispatchEvent(new Event('pery-notifications-updated'));
+        showToast(data.message || 'Đổi mật khẩu thành công!');
       } else {
         setPwError(data.message || 'Đổi mật khẩu thất bại');
       }

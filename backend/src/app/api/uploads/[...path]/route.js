@@ -1,7 +1,8 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { loadUpload, sanitizeUploadFilename } from '@/lib/uploads';
 
-export async function GET(_req, { params }) {
+export async function GET(req, { params }) {
   try {
     const { path: pathSegments } = await params;
     const filename = sanitizeUploadFilename(pathSegments);
@@ -15,12 +16,24 @@ export async function GET(_req, { params }) {
       return NextResponse.json({ success: false, message: 'Không tìm thấy ảnh' }, { status: 404 });
     }
 
+    const etag = `"${crypto.createHash('md5').update(file.buffer).digest('hex')}"`;
+    if (req.headers.get('if-none-match') === etag) {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          'Cache-Control': 'public, max-age=0, must-revalidate',
+        },
+      });
+    }
+
     return new NextResponse(file.buffer, {
       status: 200,
       headers: {
         'Content-Type': file.contentType,
         'Content-Length': String(file.buffer.length),
-        'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+        ETag: etag,
+        'Cache-Control': 'public, max-age=0, must-revalidate',
         'X-Upload-Source': file.source,
       },
     });

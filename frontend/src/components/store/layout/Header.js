@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShoppingBag, Search, Menu, X, User, Phone, ChevronDown, Truck, Tag, Layers } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
+import NotificationBell from '@/components/store/layout/NotificationBell';
 
 export default function Header() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function Header() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -210,13 +212,16 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* Right: Action Icons (Search Toggle & Cart Icon) */}
+        {/* Right: Action Icons (Search Toggle, Notification Bell & Cart Icon) */}
         <div className="flex items-center gap-2 shrink-0">
           
           {/* Search Toggle Icon Button (Requirement 1) */}
           <div className="relative">
             <button
-              onClick={() => setSearchOpen(!searchOpen)}
+              onClick={() => {
+                setSearchOpen(!searchOpen);
+                setNotifOpen(false);
+              }}
               className={`p-2.5 rounded-full transition-all ${
                 searchOpen ? 'bg-[#10243A] text-white shadow-md' : 'text-slate-800 hover:text-[#F97316] bg-slate-50 hover:bg-orange-50'
               }`}
@@ -259,6 +264,16 @@ export default function Header() {
               </div>
             )}
           </div>
+
+          {/* Notification Bell Icon Button */}
+          <NotificationBell
+            isOpen={notifOpen}
+            onToggle={() => {
+              setNotifOpen((prev) => !prev);
+              setSearchOpen(false);
+            }}
+            onClose={() => setNotifOpen(false)}
+          />
 
           {/* Cart Icon Button */}
           <button

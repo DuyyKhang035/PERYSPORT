@@ -3,8 +3,38 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Plus, Trash2, Check, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Upload, Loader2 } from 'lucide-react';
 import { slugify } from '@/lib/utils';
+
+const COLOR_PRESETS = [
+  { name: 'Đen Navy', code: '#10243A' },
+  { name: 'Cam Pery', code: '#F97316' },
+  { name: 'Trắng Xám', code: '#E2E8F0' },
+  { name: 'Xanh Cobalt', code: '#1D4ED8' },
+  { name: 'Đỏ Ruby', code: '#DC2626' },
+];
+
+function parseSizes(sizesText) {
+  return Array.from(
+    new Set(
+      String(sizesText || '')
+        .split(/[,;\s]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+function buildSkuPrefix(slug, name, colorName, rowIndex) {
+  const baseSlug = (slug || slugify(name) || 'PRODUCT')
+    .replace(/[^a-zA-Z0-9-]/g, '')
+    .toUpperCase()
+    .slice(0, 12);
+  const colorPart = (slugify(colorName) || `M${rowIndex + 1}`)
+    .toUpperCase()
+    .slice(0, 10);
+  return `${baseSlug || 'PRODUCT'}-${colorPart}`;
+}
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -30,14 +60,12 @@ export default function NewProductPage() {
     isFeatured: false,
     seoTitle: '',
     seoDescription: '',
-    variants: [],
   });
 
-  // Variant generator helpers
-  const [newColor, setNewColor] = useState('Đen Navy');
-  const [newColorCode, setNewColorCode] = useState('#10243A');
-  const [selectedSizes, setSelectedSizes] = useState(['39', '40', '41', '42', '43']);
+  // Mỗi phần tử = 1 hàng ngang cho 1 màu (gôm tất cả size vào 1 ô)
+  const [colorRows, setColorRows] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingRowIdx, setUploadingRowIdx] = useState(null);
 
   useEffect(() => {
     async function loadMeta() {
@@ -76,51 +104,67 @@ export default function NewProductPage() {
     }));
   };
 
-  const handleGenerateVariants = () => {
-    if (!newColor.trim()) {
-      alert('Vui lòng nhập tên màu sắc');
-      return;
-    }
-    if (selectedSizes.length === 0) {
-      alert('Vui lòng chọn ít nhất 1 size');
-      return;
-    }
+  const handleAddColorRow = () => {
+    const nextIdx = colorRows.length;
+    const usedNames = new Set(colorRows.map((r) => r.color.trim().toLowerCase()));
+    const preset =
+      COLOR_PRESETS.find((p) => !usedNames.has(p.name.toLowerCase())) ||
+      COLOR_PRESETS[nextIdx % COLOR_PRESETS.length];
 
-    const baseSlug = form.slug || slugify(form.name) || 'product';
-    const newVariants = selectedSizes.map((size) => {
-      const colorShort = newColor.substring(0, 3).toUpperCase();
-      const sku = `${baseSlug.substring(0, 8).toUpperCase()}-${colorShort}-${size}`;
-      return {
-        color: newColor,
-        colorCode: newColorCode,
-        size: String(size),
-        sku: sku,
-        price: form.salePrice || form.originalPrice,
-        originalPrice: form.originalPrice,
-        stock: 15,
+    const skuPrefix = buildSkuPrefix(form.slug, form.name, preset.name, nextIdx);
+
+    setColorRows((prev) => [
+      ...prev,
+      {
+        color: preset.name,
+        colorCode: preset.code,
+        sizes: '39, 40, 41, 42, 43',
         image: '',
-      };
-    });
-
-    setForm((prev) => ({
-      ...prev,
-      variants: [...prev.variants, ...newVariants],
-    }));
+        skuPrefix,
+        price: form.salePrice || form.originalPrice,
+        stock: 15,
+      },
+    ]);
   };
 
-  const handleRemoveVariant = (index) => {
-    setForm((prev) => ({
-      ...prev,
-      variants: prev.variants.filter((_, i) => i !== index),
-    }));
+  const handleRemoveColorRow = (index) => {
+    setColorRows((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleUpdateVariant = (index, field, value) => {
-    setForm((prev) => {
-      const updated = [...prev.variants];
-      updated[index] = { ...updated[index], [field]: value };
-      return { ...prev, variants: updated };
+  const handleUpdateColorRow = (index, field, value) => {
+    setColorRows((prev) => {
+      const updated = [...prev];
+      const nextRow = { ...updated[index], [field]: value };
+      if (field === 'color') {
+        nextRow.skuPrefix = buildSkuPrefix(form.slug, form.name, value, index);
+      }
+      updated[index] = nextRow;
+      return updated;
     });
+  };
+
+  const handleUploadRowImage = async (index, file) => {
+    if (!file) return;
+    setUploadingRowIdx(index);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.success && data.url) {
+        setColorRows((prev) => {
+          const updated = [...prev];
+          updated[index] = { ...updated[index], image: data.url };
+          return updated;
+        });
+      } else {
+        alert(data.message || 'Tải ảnh lên thất bại');
+      }
+    } catch {
+      alert('Lỗi kết nối khi tải ảnh lên');
+    } finally {
+      setUploadingRowIdx(null);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -129,32 +173,66 @@ export default function NewProductPage() {
       alert('Vui lòng điền Tên sản phẩm và chọn Thương hiệu');
       return;
     }
-    if (form.variants.length === 0) {
-      alert('Vui lòng tạo ít nhất 1 biến thể (Màu - Size)');
+    if (colorRows.length === 0) {
+      alert('Vui lòng bấm nút thêm ít nhất 1 màu biến thể');
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const normalizedVariants = form.variants.map((v) => {
-        const cleanImg = (v.image || '').trim();
-        return {
-          ...v,
+    const expandedVariants = [];
+    const usedSkus = new Set();
+
+    for (let i = 0; i < colorRows.length; i++) {
+      const row = colorRows[i];
+      const colorName = String(row.color || '').trim();
+      const sizeList = parseSizes(row.sizes);
+
+      if (!colorName) {
+        alert(`Vui lòng nhập tên màu cho dòng #${i + 1}`);
+        return;
+      }
+      if (sizeList.length === 0) {
+        alert(`Vui lòng nhập ít nhất 1 size cho màu "${colorName}" (VD: 39, 40, 41, 42, 43)`);
+        return;
+      }
+
+      const cleanImg = String(row.image || '').trim();
+      const prefix = String(row.skuPrefix || '').trim() || buildSkuPrefix(form.slug, form.name, colorName, i);
+
+      for (const size of sizeList) {
+        let sku = `${prefix}-${size}`;
+        let suffix = 2;
+        while (usedSkus.has(sku)) {
+          sku = `${prefix}-${size}-${suffix++}`;
+        }
+        usedSkus.add(sku);
+
+        expandedVariants.push({
+          color: colorName,
+          colorCode: row.colorCode || '#10243A',
+          size,
+          sku,
+          price: Number(row.price) || form.salePrice || form.originalPrice,
+          originalPrice: form.originalPrice,
+          stock: Math.max(0, parseInt(row.stock, 10) || 0),
           image: cleanImg,
           images: cleanImg ? [cleanImg] : [],
-        };
-      });
-      const derivedImages = Array.from(
-        new Set(normalizedVariants.map((v) => v.image).filter(Boolean))
-      );
+        });
+      }
+    }
 
+    const derivedImages = Array.from(
+      new Set(expandedVariants.map((v) => v.image).filter(Boolean))
+    );
+
+    setSubmitting(true);
+    try {
       const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
           images: derivedImages,
-          variants: normalizedVariants,
+          variants: expandedVariants,
         }),
       });
 
@@ -164,7 +242,7 @@ export default function NewProductPage() {
       } else {
         alert(data.message || 'Lỗi khi tạo sản phẩm');
       }
-    } catch (err) {
+    } catch {
       alert('Lỗi kết nối');
     } finally {
       setSubmitting(false);
@@ -185,7 +263,7 @@ export default function NewProductPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-extrabold px-6 py-3 rounded-xl transition-colors shadow-md disabled:opacity-50"
+          className="bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-extrabold px-6 py-3 rounded-xl transition-colors shadow-md disabled:opacity-50 cursor-pointer"
         >
           {submitting ? 'Đang Tạo Sản Phẩm...' : 'Lưu & Xuất Bản Sản Phẩm'}
         </button>
@@ -325,144 +403,150 @@ export default function NewProductPage() {
         </div>
       </div>
 
-      {/* Variants Generator & Matrix */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-6 text-xs">
-        <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">
-          2. Biến Thể Sản Phẩm (Màu Sắc & Size)
-        </h2>
-
-        {/* Builder controls (ẩn các ô nhập nhanh, chỉ hiển thị nút cam) */}
-        <div className="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
-          <span className="font-bold text-slate-800 block">Bộ Tạo Biến Thể Nhanh:</span>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">Tên Màu Sắc</label>
-              <input
-                type="text"
-                value={newColor}
-                onChange={(e) => setNewColor(e.target.value)}
-                placeholder="VD: Đen Navy"
-                className="w-full bg-white border border-slate-200 rounded-xl p-2.5 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-slate-700 block mb-1">Mã Màu (Color Code Hex)</label>
-              <input
-                type="text"
-                value={newColorCode}
-                onChange={(e) => setNewColorCode(e.target.value)}
-                placeholder="#10243A"
-                className="w-full bg-white border border-slate-200 rounded-xl p-2.5 font-mono focus:outline-none"
-              />
-            </div>
-          </div>
-
+      {/* Compact Color Variants Section: 1 row per color, all sizes in 1 input */}
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Các Size Giày Áp Dụng</label>
-            <div className="flex gap-2">
-              {['38', '39', '40', '41', '42', '43', '44'].map((s) => {
-                const checked = selectedSizes.includes(s);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => {
-                      if (checked) setSelectedSizes(selectedSizes.filter((item) => item !== s));
-                      else setSelectedSizes([...selectedSizes, s]);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg border font-bold ${
-                      checked ? 'bg-[#10243A] text-white border-[#10243A]' : 'bg-white text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                );
-              })}
-            </div>
+            <h2 className="text-base font-black text-[#10243A]">
+              2. Biến Thể Sản Phẩm (Màu Sắc & Size)
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Mỗi hàng là 1 màu sắc — ghi tất cả size vào 1 ô (VD: 39, 40, 41, 42, 43) và tải ảnh đại diện cho màu đó.
+            </p>
           </div>
+
+          <button
+            type="button"
+            onClick={handleAddColorRow}
+            className="bg-[#F97316] hover:bg-[#EA580C] text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+          >
+            <Plus className="w-4 h-4" /> Thêm Màu Biến Thể
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleGenerateVariants}
-          className="bg-[#F97316] hover:bg-[#EA580C] text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-xs"
-        >
-          <Plus className="w-4 h-4" /> Thêm Các Biến Thể Này Vào Danh Sách
-        </button>
-
-        {/* Variants Matrix Table */}
-        {form.variants.length > 0 && (
+        {colorRows.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100 text-slate-400 uppercase text-[10px] font-bold">
                   <th className="p-3">Màu</th>
-                  <th className="p-3">Size</th>
+                  <th className="p-3">Size (cách nhau dấu phẩy)</th>
                   <th className="p-3">Ảnh biến thể (URL)</th>
-                  <th className="p-3">Mã SKU Unique</th>
+                  <th className="p-3">Mã SKU</th>
                   <th className="p-3">Giá Bán (₫)</th>
                   <th className="p-3">Tồn Kho</th>
                   <th className="p-3 text-right">Xóa</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {form.variants.map((v, i) => (
-                  <tr key={i}>
+                {colorRows.map((row, i) => (
+                  <tr key={i} className="hover:bg-slate-50/50">
+                    <td className="p-3">
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          value={row.colorCode || '#10243A'}
+                          onChange={(e) => handleUpdateColorRow(i, 'colorCode', e.target.value)}
+                          title="Chọn mã màu hiển thị"
+                          className="w-7 h-7 rounded-lg border border-slate-200 bg-white p-0.5 cursor-pointer shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={row.color}
+                          onChange={(e) => handleUpdateColorRow(i, 'color', e.target.value)}
+                          placeholder="Tên màu"
+                          className="bg-slate-50 border border-slate-200 text-xs font-bold text-[#10243A] rounded-lg p-1.5 w-28"
+                        />
+                      </div>
+                    </td>
+
                     <td className="p-3">
                       <input
                         type="text"
-                        value={v.color}
-                        onChange={(e) => handleUpdateVariant(i, 'color', e.target.value)}
-                        className="bg-slate-50 border border-slate-200 text-xs font-bold text-[#10243A] rounded-lg p-1.5 w-28"
+                        value={row.sizes}
+                        onChange={(e) => handleUpdateColorRow(i, 'sizes', e.target.value)}
+                        placeholder="39, 40, 41, 42, 43"
+                        className="bg-slate-50 border border-slate-200 text-xs font-bold rounded-lg p-1.5 w-36"
                       />
                     </td>
+
+                    <td className="p-3">
+                      <div className="flex items-center gap-1.5">
+                        {row.image && (row.image.startsWith('/') || row.image.startsWith('http')) && (
+                          <img
+                            src={row.image}
+                            alt={row.color}
+                            className="w-8 h-8 rounded-lg object-contain bg-slate-50 border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <input
+                          type="text"
+                          value={row.image || ''}
+                          onChange={(e) => handleUpdateColorRow(i, 'image', e.target.value)}
+                          placeholder={`Ảnh đúng màu ${row.color}`}
+                          className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-40"
+                        />
+                        <label
+                          title="Tải ảnh từ máy lên"
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-colors ${
+                            uploadingRowIdx === i
+                              ? 'bg-slate-200 text-slate-500 cursor-wait'
+                              : 'bg-[#10243A] hover:bg-[#F97316] text-white cursor-pointer'
+                          }`}
+                        >
+                          {uploadingRowIdx === i ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          <span>{uploadingRowIdx === i ? 'Đang tải...' : 'Upload'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingRowIdx === i}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              if (file) handleUploadRowImage(i, file);
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </td>
+
                     <td className="p-3">
                       <input
                         type="text"
-                        value={v.size}
-                        onChange={(e) => handleUpdateVariant(i, 'size', e.target.value)}
-                        className="bg-slate-50 border border-slate-200 text-xs font-bold rounded-lg p-1.5 w-16"
+                        value={row.skuPrefix}
+                        onChange={(e) => handleUpdateColorRow(i, 'skuPrefix', e.target.value)}
+                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 font-mono w-32"
                       />
                     </td>
-                    <td className="p-3">
-                      <input
-                        type="text"
-                        value={v.image || ''}
-                        onChange={(e) => handleUpdateVariant(i, 'image', e.target.value)}
-                        placeholder={`Ảnh đúng màu ${v.color}`}
-                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-56"
-                      />
-                    </td>
-                    <td className="p-3">
-                      <input
-                        type="text"
-                        value={v.sku}
-                        onChange={(e) => handleUpdateVariant(i, 'sku', e.target.value)}
-                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 font-mono w-40"
-                      />
-                    </td>
+
                     <td className="p-3">
                       <input
                         type="number"
-                        value={v.price}
-                        onChange={(e) => handleUpdateVariant(i, 'price', parseFloat(e.target.value) || 0)}
-                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-28"
+                        value={row.price}
+                        onChange={(e) => handleUpdateColorRow(i, 'price', parseFloat(e.target.value) || 0)}
+                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-24"
                       />
                     </td>
+
                     <td className="p-3">
                       <input
                         type="number"
-                        value={v.stock}
-                        onChange={(e) => handleUpdateVariant(i, 'stock', parseInt(e.target.value, 10) || 0)}
-                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-20"
+                        value={row.stock}
+                        onChange={(e) => handleUpdateColorRow(i, 'stock', parseInt(e.target.value, 10) || 0)}
+                        className="bg-slate-50 border border-slate-200 text-xs rounded-lg p-1.5 w-16"
                       />
                     </td>
+
                     <td className="p-3 text-right">
                       <button
                         type="button"
-                        onClick={() => handleRemoveVariant(i)}
-                        className="p-1 text-red-500 hover:bg-red-50 rounded-lg"
+                        onClick={() => handleRemoveColorRow(i)}
+                        className="p-1 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

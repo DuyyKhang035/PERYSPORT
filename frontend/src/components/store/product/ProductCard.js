@@ -4,14 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingBag, Eye, Star } from 'lucide-react';
-import { formatVND } from '@/lib/utils';
+import { formatVND, withImageVersion } from '@/lib/utils';
 import { useCart } from '@/lib/cart-context';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
 
   const brandName = product.brand?.name || 'PERY SPORT';
-  const imgUrl = product.images && product.images.length > 0 ? product.images[0] : 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80';
+  const imgUrl = product.images && product.images.length > 0 ? withImageVersion(product.images[0]) : 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80';
   
   const hasDiscount = product.discountPercentage > 0;
   const originalPrice = product.originalPrice;

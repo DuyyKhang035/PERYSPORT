@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useMemo, useSyncExternalStore, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/components/store/layout/Header';
 import Footer from '@/components/store/layout/Footer';
 import CartDrawer from '@/components/store/cart/CartDrawer';
@@ -10,9 +10,39 @@ import { formatVND } from '@/lib/utils';
 import { ShieldCheck, Truck, CreditCard, AlertCircle, ArrowLeft, CheckCircle2, MapPin, Plus, Edit2 } from 'lucide-react';
 import DiaChiShopeeModal from '@/components/store/ShopeeAddressModal';
 
-export default function CheckoutPage() {
+const subscribeBuyNow = () => () => {};
+const getBuyNowSnapshot = () => {
+  try {
+    return sessionStorage.getItem('pery_buy_now_items') || '';
+  } catch {
+    return '';
+  }
+};
+const getBuyNowServerSnapshot = () => null;
+
+function CheckoutContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isBuyNowMode = searchParams.get('mode') === 'buy-now';
   const { cartItems, clearCart } = useCart();
+
+  const rawBuyNow = useSyncExternalStore(
+    subscribeBuyNow,
+    getBuyNowSnapshot,
+    getBuyNowServerSnapshot
+  );
+  const buyNowLoaded = rawBuyNow !== null;
+  const buyNowItems = useMemo(() => {
+    if (!rawBuyNow) return [];
+    try {
+      const parsed = JSON.parse(rawBuyNow);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [rawBuyNow]);
+
+  const checkoutItems = isBuyNowMode ? buyNowItems : cartItems;
 
   const [formData, setFormData] = useState({
     customerName: '',
@@ -145,41 +175,53 @@ export default function CheckoutPage() {
     loadUserInfo();
   }, []);
 
-  // Validate cart with server on load
+  // Validate checkout items with server on load
   useEffect(() => {
+    let isCancelled = false;
+
     async function validateCart() {
-      if (cartItems.length === 0) {
-        setLoading(false);
+      if (isBuyNowMode && !buyNowLoaded) {
         return;
       }
-      setLoading(true);
-      setError('');
+      if (checkoutItems.length === 0) {
+        if (!isCancelled) setLoading(false);
+        return;
+      }
+      if (!isCancelled) {
+        setLoading(true);
+        setError('');
+      }
       try {
         const res = await fetch('/api/checkout/validate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: cartItems }),
+          body: JSON.stringify({ items: checkoutItems }),
         });
         const data = await res.json();
 
-        if (data.success) {
-          setValidatedData(data.data);
-        } else {
-          setError(data.message);
+        if (!isCancelled) {
+          if (data.success) {
+            setValidatedData(data.data);
+          } else {
+            setError(data.message);
+          }
         }
-      } catch (err) {
-        setError('Lỗi kết nối máy chủ khi xác thực đơn hàng');
+      } catch {
+        if (!isCancelled) setError('Lỗi kết nối máy chủ khi xác thực đơn hàng');
       } finally {
-        setLoading(false);
+        if (!isCancelled) setLoading(false);
       }
     }
 
     validateCart();
-  }, [cartItems]);
+    return () => {
+      isCancelled = true;
+    };
+  }, [checkoutItems, isBuyNowMode, buyNowLoaded]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (cartItems.length === 0) return;
+    if (checkoutItems.length === 0) return;
 
     if (!formData.customerName || !formData.customerPhone || !formData.customerEmail || !formData.shippingAddress) {
       setError('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
@@ -195,7 +237,7 @@ export default function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          items: cartItems,
+          items: checkoutItems,
         }),
       });
 
@@ -203,30 +245,62 @@ export default function CheckoutPage() {
 
       if (data.success && data.data) {
         if (data.data.paymentMethod === 'VNPAY' && data.data.paymentUrl) {
+          try {
+            sessionStorage.setItem('pery_vnpay_checkout_mode', isBuyNowMode ? 'buy-now' : 'cart');
+          } catch {
+            // ignore
+          }
           window.location.assign(data.data.paymentUrl);
           return;
         }
 
-        clearCart();
+        if (isBuyNowMode) {
+          try {
+            sessionStorage.removeItem('pery_buy_now_items');
+          } catch {
+            // ignore
+          }
+        } else {
+          clearCart();
+        }
+        window.dispatchEvent(new Event('pery-notifications-updated'));
         router.push(`/order-success?orderCode=${data.data.orderCode}&phone=${encodeURIComponent(formData.customerPhone)}`);
       } else {
         setError(data.message || 'Lỗi khi đặt hàng');
       }
-    } catch (err) {
+    } catch {
       setError('Lỗi máy chủ khi tạo đơn hàng');
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (cartItems.length === 0) {
+  if (isBuyNowMode && !buyNowLoaded) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col font-sans">
+        <Header />
+        <div className="max-w-md mx-auto py-20 text-center px-4 text-xs font-semibold text-slate-500">
+          Đang tải thông tin sản phẩm thanh toán...
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (checkoutItems.length === 0) {
     return (
       <div className="min-h-screen bg-white flex flex-col font-sans">
         <Header />
         <div className="max-w-md mx-auto py-20 text-center px-4">
           <AlertCircle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Giỏ hàng của bạn đang trống</h2>
-          <p className="text-xs text-slate-500 mb-6">Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán.</p>
+          <h2 className="text-xl font-bold text-slate-800 mb-2">
+            {isBuyNowMode ? 'Chưa có sản phẩm mua ngay' : 'Giỏ hàng của bạn đang trống'}
+          </h2>
+          <p className="text-xs text-slate-500 mb-6">
+            {isBuyNowMode
+              ? 'Vui lòng chọn sản phẩm cần mua trước khi thanh toán.'
+              : 'Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán.'}
+          </p>
           <button
             onClick={() => router.push('/products')}
             className="bg-[#10243A] text-white text-xs font-bold px-6 py-3 rounded-xl hover:bg-[#F97316] transition-colors"
@@ -246,8 +320,16 @@ export default function CheckoutPage() {
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-6">
-          <button onClick={() => router.push('/cart')} className="flex items-center gap-1 hover:text-slate-800 font-semibold">
-            <ArrowLeft className="w-3.5 h-3.5" /> Quay lại giỏ hàng
+          <button
+            onClick={() =>
+              isBuyNowMode && checkoutItems[0]?.slug
+                ? router.push(`/products/${checkoutItems[0].slug}`)
+                : router.push('/cart')
+            }
+            className="flex items-center gap-1 hover:text-slate-800 font-semibold cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            {isBuyNowMode ? 'Quay lại sản phẩm' : 'Quay lại giỏ hàng'}
           </button>
         </div>
 
@@ -425,7 +507,7 @@ export default function CheckoutPage() {
               </h2>
 
               <div className="max-h-60 overflow-y-auto space-y-3 pr-1">
-                {cartItems.map((item) => (
+                {checkoutItems.map((item) => (
                   <div key={item.sku} className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-100">
                     <img src={item.image} alt={item.productName} className="w-14 h-14 object-cover rounded-lg border border-slate-200 shrink-0" />
                     <div className="flex-1 min-w-0">
@@ -501,5 +583,23 @@ export default function CheckoutPage() {
         onSaveAddresses={handleSaveAddresses}
       />
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex flex-col font-sans">
+          <Header />
+          <div className="flex-1 flex items-center justify-center py-20 text-xs font-semibold text-slate-500">
+            Đang tải trang thanh toán...
+          </div>
+          <Footer />
+        </div>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
   );
 }

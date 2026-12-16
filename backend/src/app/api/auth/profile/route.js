@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/database';
 import User from '@/lib/models/User';
+import Notification from '@/lib/models/Notification';
 import bcrypt from 'bcryptjs';
 import { getUserSession } from '@/lib/auth';
+import { sendPasswordChangedEmail } from '@/lib/mailer';
 
 // GET /api/auth/profile — lấy profile user hiện tại
 export async function GET() {
@@ -91,7 +93,48 @@ export async function PUT(req) {
       return NextResponse.json({ success: false, message: 'Không tìm thấy tài khoản' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, user: updated, message: 'Cập nhật thành công' });
+    let emailSent = false;
+    if (body.newPassword) {
+      const changedAt = new Date();
+      const mailResult = await sendPasswordChangedEmail({
+        to: updated.email,
+        fullName: updated.fullName,
+        changedAt,
+      });
+      emailSent = Boolean(mailResult?.sent);
+
+      try {
+        await Notification.create({
+          user: updated._id,
+          email: String(updated.email || '').toLowerCase(),
+          type: 'password_changed',
+          title: 'Đổi mật khẩu thành công',
+          message: emailSent
+            ? `Mật khẩu tài khoản ${updated.email} đã được cập nhật thành công. Email xác nhận đã được gửi tới hộp thư của bạn.`
+            : `Mật khẩu tài khoản ${updated.email} đã được cập nhật thành công. Nếu không phải bạn thực hiện, vui lòng liên hệ ngay hotline 1900 8888.`,
+          link: '/account',
+          meta: {
+            email: updated.email,
+            changedAt,
+          },
+          emailSent,
+          isRead: false,
+        });
+      } catch (notifErr) {
+        console.error('Create password changed notification error:', notifErr);
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      user: updated,
+      emailSent,
+      message: body.newPassword
+        ? emailSent
+          ? 'Đổi mật khẩu thành công! Email xác nhận đã được gửi tới hộp thư của bạn.'
+          : 'Đổi mật khẩu thành công!'
+        : 'Cập nhật thành công',
+    });
   } catch (error) {
     console.error('Update profile error:', error);
     return NextResponse.json({ success: false, message: 'Lỗi máy chủ' }, { status: 500 });

@@ -1,13 +1,39 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ShoppingBag, Tag, Image as ImageIcon, FileText, Layers, Percent, Settings, LogOut, ExternalLink, Menu, X } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Tag, Image as ImageIcon, FileText, Layers, Percent, Settings, LogOut, ExternalLink, Menu, X, MessageSquare } from 'lucide-react';
 
 export default function AdminSidebar({ isMobileOpen, setIsMobileOpen }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [pendingContacts, setPendingContacts] = useState(0);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadPendingContacts() {
+      try {
+        const res = await fetch('/api/contacts?status=pending&limit=1', { cache: 'no-store' });
+        const data = await res.json();
+        if (!isCancelled && data.success && data.summary) {
+          setPendingContacts(Number(data.summary.pendingCount) || 0);
+        }
+      } catch {
+        // Ignore silent errors
+      }
+    }
+
+    loadPendingContacts();
+    const timer = setInterval(loadPendingContacts, 25000);
+    window.addEventListener('pery-admin-contacts-updated', loadPendingContacts);
+    return () => {
+      isCancelled = true;
+      clearInterval(timer);
+      window.removeEventListener('pery-admin-contacts-updated', loadPendingContacts);
+    };
+  }, []);
 
   const handleLogout = async () => {
     if (confirm('Bạn có chắc chắn muốn rời khỏi Bảng Quản Trị để về Cửa Hàng?')) {
@@ -25,6 +51,7 @@ export default function AdminSidebar({ isMobileOpen, setIsMobileOpen }) {
     { label: 'Khuyến Mãi & Deals', href: '/admin/promotions', icon: Percent },
     { label: 'Banner Trang Chủ', href: '/admin/banners', icon: ImageIcon },
     { label: 'Bài Viết & Blog', href: '/admin/posts', icon: FileText },
+    { label: 'Liên Hệ & Phản Hồi', href: '/admin/contacts', icon: MessageSquare, badge: pendingContacts },
     { label: 'Tài Khoản & Mật Khẩu', href: '/admin/settings', icon: Settings },
   ];
 
@@ -62,7 +89,16 @@ export default function AdminSidebar({ isMobileOpen, setIsMobileOpen }) {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge > 0 && (
+                  <span
+                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                      isActive ? 'bg-white text-[#F97316]' : 'bg-[#F97316] text-white'
+                    }`}
+                  >
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                )}
               </Link>
             );
           })}

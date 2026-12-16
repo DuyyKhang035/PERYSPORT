@@ -42,7 +42,10 @@ export function proxy(request) {
 
   // ── Bảo vệ trang Thanh toán (chỉ bắt đăng nhập khi mua hàng) ──────────
   if (pathname.startsWith('/checkout') || pathname.startsWith('/order-success')) {
-    if (!userToken) return NextResponse.redirect(new URL('/login?redirect=' + encodeURIComponent(pathname), request.url));
+    if (!userToken) {
+      const fullPath = `${pathname}${request.nextUrl.search || ''}`;
+      return NextResponse.redirect(new URL('/login?redirect=' + encodeURIComponent(fullPath), request.url));
+    }
     return NextResponse.next();
   }
 

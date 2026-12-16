@@ -8,7 +8,7 @@ import Footer from '@/components/store/layout/Footer';
 import CartDrawer from '@/components/store/cart/CartDrawer';
 import ProductCard from '@/components/store/product/ProductCard';
 import { useCart } from '@/lib/cart-context';
-import { formatVND } from '@/lib/utils';
+import { formatVND, withImageVersion } from '@/lib/utils';
 import { ShoppingBag, ShieldCheck, Truck, RotateCcw, Flame, Check, AlertTriangle, ArrowRight } from 'lucide-react';
 import YeuCauDangNhapModal from '@/components/store/LoginRequiredModal';
 
@@ -167,22 +167,47 @@ export default function ProductDetailPage({ params }) {
       return;
     }
 
+    if (isBuyNow) {
+      const unitPrice = product.finalPrice || currentVariant.price || product.originalPrice;
+      const buyNowItem = {
+        productId: product._id,
+        productName: product.name,
+        slug: product.slug,
+        brandName: product.brand?.name || 'PERY SPORT',
+        color: currentVariant.color,
+        size: String(currentVariant.size),
+        sku: currentVariant.sku,
+        price: unitPrice,
+        originalPrice: currentVariant.originalPrice || product.originalPrice,
+        image: selectedImage || currentVariant.image || currentVariant.images?.[0] || '',
+        quantity,
+        stock: currentVariant.stock,
+      };
+
+      try {
+        sessionStorage.setItem('pery_buy_now_items', JSON.stringify([buyNowItem]));
+      } catch {
+        // Ignore storage quota errors
+      }
+
+      setErrorMsg('');
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.success && data.user) {
+          router.push('/checkout?mode=buy-now');
+        } else {
+          setShowLoginModal(true);
+        }
+      } catch {
+        setShowLoginModal(true);
+      }
+      return;
+    }
+
     try {
       addToCart(product, selectedColor, selectedSize, quantity);
       setErrorMsg('');
-      if (isBuyNow) {
-        try {
-          const res = await fetch('/api/auth/me');
-          const data = await res.json();
-          if (data.success && data.user) {
-            router.push('/checkout');
-          } else {
-            setShowLoginModal(true);
-          }
-        } catch {
-          setShowLoginModal(true);
-        }
-      }
     } catch (e) {
       setErrorMsg(e.message);
     }
@@ -208,7 +233,7 @@ export default function ProductDetailPage({ params }) {
             <div className="aspect-4/3 bg-[#F5F7FA] rounded-3xl overflow-hidden border border-slate-100 shadow-sm relative">
               {selectedImage ? (
                 <img
-                  src={selectedImage}
+                  src={withImageVersion(selectedImage)}
                   alt={`${product.name} - ${selectedColor}`}
                   className="w-full h-full object-contain object-center"
                 />
@@ -235,7 +260,7 @@ export default function ProductDetailPage({ params }) {
                       selectedImage === img ? 'border-[#F97316] shadow-md scale-95' : 'border-slate-200 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`${selectedColor} - ảnh ${idx + 1}`} className="w-full h-full object-contain" />
+                    <img src={withImageVersion(img)} alt={`${selectedColor} - ảnh ${idx + 1}`} className="w-full h-full object-contain" />
                   </button>
                 ))}
               </div>
@@ -457,7 +482,7 @@ export default function ProductDetailPage({ params }) {
       <YeuCauDangNhapModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
-        redirectUrl="/checkout"
+        redirectUrl="/checkout?mode=buy-now"
       />
     </div>
   );

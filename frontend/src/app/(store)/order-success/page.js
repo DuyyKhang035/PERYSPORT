@@ -40,8 +40,21 @@ function OrderSuccessContent() {
         const data = await res.json();
         if (data.success) {
           setOrder(data.data);
+          window.dispatchEvent(new Event('pery-notifications-updated'));
           if (data.data.paymentMethod === 'VNPAY' && data.data.paymentStatus === 'paid') {
-            clearCartRef.current();
+            let vnpayMode = 'cart';
+            try {
+              vnpayMode = sessionStorage.getItem('pery_vnpay_checkout_mode') || 'cart';
+              sessionStorage.removeItem('pery_vnpay_checkout_mode');
+              if (vnpayMode === 'buy-now') {
+                sessionStorage.removeItem('pery_buy_now_items');
+              }
+            } catch {
+              // ignore
+            }
+            if (vnpayMode !== 'buy-now') {
+              clearCartRef.current();
+            }
           }
         }
       } catch (e) {

@@ -162,20 +162,20 @@ async function seed() {
     ];
 
     const productImages = {
-      'nike-air-zoom-pegasus-40': '/Nike Air Zoom Pegasus 40.jpg',
-      'nike-metcon-9-training': '/Nike Metcon 9 Training.jpg',
-      'nike-jordan-stay-loyal-2': '/Nike Jordan Stay Loyal 2.jpg',
-      'nike-revolution-6-next-nature': '/Nike Revolution 6 Next Nature.jpg',
-      'adidas-ultraboost-light': '/Adidas Ultraboost Light.jpg',
-      'adidas-dropset-2-trainer': '/Adidas Dropset 2 Trainer.jpg',
-      'adidas-forum-low-classic': '/Adidas Forum Low Classic.jpg',
-      'adidas-ownthegame-2-0': '/Adidas OwnTheGame 2.0.jpg',
-      'puma-deviate-nitro-2': '/Puma Deviate Nitro 2.jpg',
-      'puma-fuse-2-0-gym': '/Puma Fuse 2.0 Gym.jpg',
-      'puma-rebound-v6-high': '/Puma Rebound V6 High.jpg',
-      'new-balance-fresh-foam-x-1080v12': '/New Balance Fresh Foam X 1080v12.jpg',
-      'new-balance-574-core-classic': '/123.jpg',
-      'new-balance-minimus-tr': '/New Balance Minimus TR.jpg',
+      'nike-air-zoom-pegasus-40': '/Nike Air Zoom Pegasus 40.png',
+      'nike-metcon-9-training': '/Nike Metcon 9 Training.png',
+      'nike-jordan-stay-loyal-2': '/Nike Jordan Stay Loyal 2.png',
+      'nike-revolution-6-next-nature': '/Nike Revolution 6 Next Nature.png',
+      'adidas-ultraboost-light': '/Adidas Ultraboost Light.png',
+      'adidas-dropset-2-trainer': '/Adidas Dropset 2 Trainer.png',
+      'adidas-forum-low-classic': '/Adidas Forum Low Classic.png',
+      'adidas-ownthegame-2-0': '/Adidas OwnTheGame 2.0.png',
+      'puma-deviate-nitro-2': '/Puma Deviate Nitro 2.png',
+      'puma-fuse-2-0-gym': '/Puma Fuse 2.0 Gym.png',
+      'puma-rebound-v6-high': '/Puma Rebound V6 High.png',
+      'new-balance-fresh-foam-x-1080v12': '/New Balance Fresh Foam X 1080v12.png',
+      'new-balance-574-core-classic': '/New Balance 574 Core Classic.png',
+      'new-balance-minimus-tr': '/New Balance Minimus TR.png',
     };
 
     const productsConfig = [
@@ -228,11 +228,17 @@ async function seed() {
       ];
       const images = [];
 
+      const isPeryProduct = String(p.slug || '').startsWith('pery-');
       for (let cIdx = 0; cIdx < colors.length; cIdx++) {
         const c = colors[cIdx];
-        const colorUploads = resolveColorImages(p.slug, c.name, uploadFiles);
-        const primaryImg = colorUploads[0] || fallbackImages[cIdx];
-        const variantGallery = [primaryImg];
+        const usePublicBlackOnly = !isPeryProduct && c.name === 'Đen Navy' && Boolean(productImages[p.slug]);
+        const colorUploads = usePublicBlackOnly ? [] : resolveColorImages(p.slug, c.name, uploadFiles);
+        const primaryImg = usePublicBlackOnly
+          ? productImages[p.slug]
+          : colorUploads[0] || fallbackImages[cIdx];
+        const variantGallery = isPeryProduct && colorUploads.length > 0
+          ? colorUploads
+          : [primaryImg];
         images.push(primaryImg);
 
         for (let sIdx = 0; sIdx < sizes.length; sIdx++) {
