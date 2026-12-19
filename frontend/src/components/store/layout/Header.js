@@ -203,12 +203,6 @@ export default function Header() {
                 Bài Viết & Kinh Nghiệm
               </Link>
             </li>
-
-            <li>
-              <Link href="/contact" className="hover:text-[#F97316] transition-colors py-2 block">
-                Liên Hệ
-              </Link>
-            </li>
           </ul>
         </nav>
 
@@ -364,9 +358,6 @@ export default function Header() {
               <div className="border-t border-slate-100 pt-4 space-y-2">
                 <Link href="/news" onClick={() => setMobileMenuOpen(false)} className="block py-1 hover:text-[#F97316]">
                   Bài Viết & Kinh Nghiệm
-                </Link>
-                <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block py-1 hover:text-[#F97316]">
-                  Liên Hệ
                 </Link>
                 <Link
                   href={isLoggedIn ? '/account' : '/login'}

@@ -52,7 +52,7 @@ export async function GET(req) {
     const skip = (page - 1) * limit;
 
     const orders = await Order.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: 1 })
       .skip(skip)
       .limit(limit);
 

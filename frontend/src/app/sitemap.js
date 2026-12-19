@@ -32,7 +32,6 @@ export default async function sitemap() {
     { url: `${baseUrl}/san-pham`, lastModified: new Date() },
     { url: `${baseUrl}/thuong-hieu`, lastModified: new Date() },
     { url: `${baseUrl}/tin-tuc`, lastModified: new Date() },
-    { url: `${baseUrl}/lien-he`, lastModified: new Date() },
     ...productUrls,
     ...postUrls,
   ];

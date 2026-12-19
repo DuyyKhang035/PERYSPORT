@@ -5,7 +5,6 @@ import Footer from '@/components/store/layout/Footer';
 import HeroBanner from '@/components/store/home/HeroBanner';
 import ProductCard from '@/components/store/product/ProductCard';
 import CartDrawer from '@/components/store/cart/CartDrawer';
-import NewsletterForm from '@/components/store/home/NewsletterForm';
 import CategoryShowcase from '@/components/store/home/CategoryShowcase';
 import BrandShowcase from '@/components/store/home/BrandShowcase';
 import { fetchBackend } from '@/lib/api-server';
@@ -15,8 +14,9 @@ import { ArrowRight, Flame, Sparkles, ChevronRight, Tag } from 'lucide-react';
 export const revalidate = 60; // SSR cache 60 seconds
 
 async function getHomepageData() {
-  const [bannerResponse, topSellingResponse, hotDealsResponse, brandResponse, categoryResponse, postResponse] = await Promise.all([
+  const [bannerResponse, newestResponse, topSellingResponse, hotDealsResponse, brandResponse, categoryResponse, postResponse] = await Promise.all([
     fetchBackend('/api/banners?active=true'),
+    fetchBackend('/api/products?sort=newest&limit=4'),
     fetchBackend('/api/products?sort=best-selling&limit=8'),
     fetchBackend('/api/products?hotDeal=true&sort=discount-desc&limit=8'),
     fetchBackend('/api/brands?active=true&homepage=true'),
@@ -26,6 +26,7 @@ async function getHomepageData() {
 
   return {
     banners: bannerResponse.data || [],
+    newest: newestResponse.data || [],
     topSelling: topSellingResponse.data || [],
     hotDeals: hotDealsResponse.data || [],
     brands: brandResponse.data || [],
@@ -35,7 +36,7 @@ async function getHomepageData() {
 }
 
 export default async function HomePage() {
-  const { banners, topSelling, hotDeals, brands, categories, posts } = await getHomepageData();
+  const { banners, newest, topSelling, hotDeals, brands, categories, posts } = await getHomepageData();
 
   // Đảm bảo Hot Deals được sắp xếp theo phần trăm giảm giá từ cao xuống thấp
   const sortedHotDeals = [...hotDeals].sort((a, b) => {
@@ -53,7 +54,12 @@ export default async function HomePage() {
 
       <main className="flex-1">
         {/* Hero Slider */}
-        <HeroBanner initialBanners={banners} />
+        <HeroBanner
+          initialBanners={banners}
+          newestProducts={newest}
+          hotDealProducts={sortedHotDeals}
+          bestSellingProducts={topSelling}
+        />
 
         {/* Categories Showcase — tabs + carousel */}
         <CategoryShowcase categories={categories} />
@@ -158,22 +164,6 @@ export default async function HomePage() {
             </div>
           </section>
         )}
-
-        {/* Newsletter Section */}
-        <section className="bg-[#10243A] text-white py-14">
-          <div className="max-w-4xl mx-auto px-4 text-center space-y-4">
-            <span className="bg-slate-800 text-[#F97316] text-xs font-bold px-3 py-1 rounded-full inline-block">
-              ĐĂNG KÝ NHẬN TIN PROMO
-            </span>
-            <h2 className="text-2xl md:text-3xl font-black text-white">Nhận Ngay Voucher Giảm 100K Cho Đầu Tiên</h2>
-            <p className="text-xs md:text-sm text-slate-300 max-w-lg mx-auto">
-              Đăng ký email để không bỏ lỡ các đợt Hot Deals và bộ sưu tập giày thể thao mới nhất từ PERY SPORT.
-            </p>
-
-            <NewsletterForm />
-          </div>
-        </section>
-
       </main>
 
       <Footer />
