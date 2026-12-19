@@ -38,76 +38,76 @@ export default function HeroBanner({
     const hotDealProd = pickDistinctProduct(hotDealProducts, usedIds);
     const bestSellerProd = pickDistinctProduct(bestSellingProducts, usedIds);
 
-    // Slide 1: Sản Phẩm Mới (tên, giá, hình cụ thể)
+    // Slide 1: Sản phẩm mới
     if (newestProd) {
       list.push({
         id: 'new-arrival',
         kind: 'product',
         tabLabel: 'Sản Phẩm Mới',
-        badgeText: 'SẢN PHẨM MỚI NHẤT',
+        badgeText: 'HÀNG MỚI VỀ',
         badgeIcon: Sparkles,
-        badgeClass: 'bg-sky-500/20 text-sky-300 border border-sky-400/40',
-        accentTextClass: 'text-sky-400',
+        badgeClass: 'bg-white/15 text-white border border-white/25',
+        accentTextClass: 'text-white',
         primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
         bgImage: '/banner-san-pham-moi.jpg',
         product: newestProd,
-        subtitle: 'Thiết kế thế hệ mới — lên chân êm ái, chuẩn phong độ từng bước chạy.',
+        subtitle: 'Mẫu giày mới nhập kho tại PERY SPORT, sẵn đủ size và phối màu.',
         secondaryHref: '/products?sort=newest',
         secondaryLabel: 'Xem tất cả hàng mới',
       });
     }
 
-    // Slide 2: Hot Deal (tên, giá giảm, giá gốc, % giảm, hình cụ thể)
+    // Slide 2: Hot Deal
     if (hotDealProd) {
       const discPct = hotDealProd.discountPercentage || 0;
       list.push({
         id: 'hot-deal',
         kind: 'product',
         tabLabel: 'Hot Deal',
-        badgeText: discPct > 0 ? `HOT DEAL • GIẢM SỐC ${discPct}%` : 'HOT DEAL HÔM NAY',
+        badgeText: discPct > 0 ? `HOT DEAL - GIẢM ${discPct}%` : 'HOT DEAL HÔM NAY',
         badgeIcon: Flame,
-        badgeClass: 'bg-[#F97316]/25 text-orange-300 border border-[#F97316]/50',
+        badgeClass: 'bg-[#F97316] text-white border border-[#F97316]',
         accentTextClass: 'text-[#F97316]',
         primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
         bgImage: '/banner-hot-deal.jpg',
         product: hotDealProd,
         subtitle:
           hotDealProd.promotion?.name
-            ? `Chương trình ${hotDealProd.promotion.name} — ưu đãi giới hạn, săn ngay kẻo lỡ.`
-            : 'Ưu đãi giảm sâu nhất tại PERY SPORT — số lượng có hạn.',
+            ? `Đang áp dụng chương trình ${hotDealProd.promotion.name}.`
+            : 'Sản phẩm đang có mức giảm giá tốt nhất tại cửa hàng.',
         secondaryHref: '/products?hotDeal=true&sort=discount-desc',
-        secondaryLabel: 'Săn tất cả Hot Deals',
+        secondaryLabel: 'Xem tất cả Hot Deals',
       });
     }
 
-    // Slide 3: Bán Chạy Nhất (tên, giá, số lượng đã bán, hình cụ thể)
+    // Slide 3: Bán chạy
     if (bestSellerProd) {
       const soldCount = bestSellerProd.soldCount || 0;
       list.push({
         id: 'best-seller',
         kind: 'product',
         tabLabel: 'Bán Chạy',
-        badgeText: soldCount > 0 ? `BÁN CHẠY NHẤT • ĐÃ BÁN ${soldCount} ĐÔI` : 'TOP BÁN CHẠY',
+        badgeText: soldCount > 0 ? `BÁN CHẠY • ĐÃ BÁN ${soldCount} ĐÔI` : 'SẢN PHẨM BÁN CHẠY',
         badgeIcon: TrendingUp,
-        badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/40',
-        accentTextClass: 'text-amber-400',
-        primaryBtnClass: 'bg-amber-500 hover:bg-amber-600 text-[#10243A]',
+        badgeClass: 'bg-white/15 text-white border border-white/25',
+        accentTextClass: 'text-[#F97316]',
+        primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
         bgImage: '/banner-ban-chay.jpg',
         product: bestSellerProd,
-        subtitle: 'Mẫu giày được khách hàng PERY SPORT yêu thích và tin chọn nhiều nhất.',
+        subtitle: 'Mẫu giày được nhiều khách hàng lựa chọn tại PERY SPORT.',
         secondaryHref: '/products?sort=best-selling',
         secondaryLabel: 'Xem top bán chạy',
       });
     }
 
-    // Slide 4: Banner thương hiệu chính (từ Admin hoặc /banneruutien.png)
+    // Slide 4: Banner thương hiệu chính
     const activeBanner = initialBanners && initialBanners.length > 0 ? initialBanners[0] : null;
     list.push({
       id: 'brand-hero',
       kind: 'image',
       tabLabel: 'PERY SPORT',
       bgImage: activeBanner?.desktopImage || '/banneruutien.png',
-      title: activeBanner?.title || 'PERY SPORT — Bước chạy nhẹ hơn, trải nghiệm tốt hơn',
+      title: activeBanner?.title || 'PERY SPORT - Giày thể thao nam chính hãng',
       href: activeBanner?.link || '/products',
     });
 
@@ -203,8 +203,8 @@ export default function HeroBanner({
                         </p>
                       </div>
 
-                      {/* Concrete Live Price Box */}
-                      <div className="inline-flex flex-wrap items-baseline gap-3 bg-white/8 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5">
+                      {/* Giá bán */}
+                      <div className="inline-flex flex-wrap items-baseline gap-3 bg-black/30 border border-white/15 rounded-xl px-4 py-3">
                         <div>
                           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">
                             Giá ưu đãi

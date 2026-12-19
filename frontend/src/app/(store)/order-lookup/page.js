@@ -78,7 +78,7 @@ function LookupContent() {
       </div>
 
       {/* Lookup Form */}
-      <form onSubmit={handleLookup} className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 mb-10 space-y-4">
+      <form onSubmit={handleLookup} className="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 mb-10 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="text-xs font-bold text-slate-700 block mb-1">Mã Đơn Hàng (*)</label>
@@ -121,7 +121,7 @@ function LookupContent() {
 
       {/* Lookup Result */}
       {order && (
-        <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-md space-y-6">
+        <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-6">
           <div className="flex flex-wrap justify-between items-center pb-4 border-b border-slate-200 gap-3">
             <div>
               <span className="text-xs text-slate-400 font-bold">Mã Đơn Hàng</span>

@@ -23,7 +23,7 @@ export default function CategoryShowcase({ categories = [] }) {
 
   const activeCategory = sortedCategories.find((c) => c._id === activeId) || null;
 
-  /* ─── Fetch products khi tab thay đổi ─── */
+  // Lấy sản phẩm khi tab danh mục thay đổi
   const fetchProducts = useCallback(async (categorySlug) => {
     setLoading(true);
     try {
@@ -44,7 +44,7 @@ export default function CategoryShowcase({ categories = [] }) {
     fetchProducts(activeCategory?.slug || null);
   }, [activeCategory, fetchProducts]);
 
-  /* ─── Carousel scroll logic ─── */
+  // Điều khiển nút cuộn carousel
   const updateButtons = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
@@ -84,15 +84,44 @@ export default function CategoryShowcase({ categories = [] }) {
 
 
         {/* Header */}
-        <div className="text-left mb-6">
-          <h2 className="text-2xl font-black text-[#10243A]">Danh Mục Sản Phẩm</h2>
-          <p className="text-xs text-slate-500 mt-1">Lựa chọn chuyên biệt theo từng danh mục thể thao</p>
-          <Link href={viewAllHref} className="text-xs font-bold text-[#F97316] hover:underline inline-flex items-center gap-1 mt-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#10243A]">Danh Mục Sản Phẩm</h2>
+            <p className="text-xs text-slate-500 mt-1">Chọn dòng giày phù hợp với nhu cầu luyện tập và sử dụng</p>
+          </div>
+          <Link href={viewAllHref} className="text-xs font-bold text-[#F97316] hover:underline inline-flex items-center gap-1">
             Xem tất cả <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Category Carousel (hien khi tab = Tat Ca) */}
+        {/* Thanh chuyển nhanh khi đang xem 1 danh mục cụ thể */}
+        {activeId !== null && (
+          <div className="flex items-center gap-2 flex-wrap mb-6">
+            <button
+              type="button"
+              onClick={() => setActiveId(null)}
+              className="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-[#10243A] hover:text-white transition-colors cursor-pointer"
+            >
+              Tất cả danh mục
+            </button>
+            {sortedCategories.map((cat) => (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => setActiveId(cat._id)}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  activeId === cat._id
+                    ? 'bg-[#10243A] text-white'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-[#10243A] hover:text-[#10243A]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Category Carousel (hiển thị khi chưa chọn tab cụ thể) */}
         {activeId === null && (
           <div className="relative mb-10">
             <button
@@ -119,7 +148,7 @@ export default function CategoryShowcase({ categories = [] }) {
                 <button
                   key={cat._id}
                   onClick={() => setActiveId(cat._id)}
-                  className="group relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 shadow-xs hover:shadow-lg transition-all flex-shrink-0 cursor-pointer"
+                  className="group relative rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 hover:shadow-md transition-all flex-shrink-0 cursor-pointer"
                   style={{ width: 'clamp(140px, 18vw, 220px)', aspectRatio: '4/3' }}
                 >
                   <img

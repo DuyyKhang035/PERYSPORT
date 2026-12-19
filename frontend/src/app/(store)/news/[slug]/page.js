@@ -67,7 +67,7 @@ export default async function BlogDetailPage({ params }) {
           )}
 
           {post.image && (
-            <div className="aspect-16/9 bg-slate-100 rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+            <div className="aspect-16/9 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200">
               <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
             </div>
           )}

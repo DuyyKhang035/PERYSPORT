@@ -270,7 +270,7 @@ export default function NewProductPage() {
       </div>
 
       {/* Basic Info */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-4 text-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4 text-xs">
         <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">1. Thông Tin Cơ Bản</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -404,14 +404,14 @@ export default function NewProductPage() {
       </div>
 
       {/* Compact Color Variants Section: 1 row per color, all sizes in 1 input */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-5 text-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-base font-black text-[#10243A]">
               2. Biến Thể Sản Phẩm (Màu Sắc & Size)
             </h2>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Mỗi hàng là 1 màu sắc — ghi tất cả size vào 1 ô (VD: 39, 40, 41, 42, 43) và tải ảnh đại diện cho màu đó.
+              Mỗi hàng là 1 màu sắc: nhập danh sách size vào 1 ô (VD: 39, 40, 41, 42, 43) và tải ảnh đại diện cho màu đó.
             </p>
           </div>
 
@@ -560,7 +560,7 @@ export default function NewProductPage() {
       </div>
 
       {/* Controls & SEO */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-4 text-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4 text-xs">
         <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">3. Trạng Thái & SEO</h2>
 
         <div className="flex gap-6">

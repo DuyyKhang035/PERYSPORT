@@ -30,7 +30,7 @@ function ProductOverviewBox({
   renderSubtitle,
 }) {
   return (
-    <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <h3 className="text-base font-black text-[#10243A] flex items-center gap-2">
           <Icon className={`w-4 h-4 ${iconClass}`} />
@@ -133,7 +133,7 @@ export default function AdminDashboardPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 block mb-1">Tổng Sản Phẩm</span>
             <h3 className="text-2xl font-black text-[#10243A]">{stats?.totalProducts || 0}</h3>
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 block mb-1">Thương Hiệu Partner</span>
             <h3 className="text-2xl font-black text-[#10243A]">{stats?.totalBrands || 0}</h3>
@@ -153,7 +153,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 block mb-1">Tổng Đơn Hàng</span>
             <h3 className="text-2xl font-black text-[#10243A]">{stats?.totalOrders || 0}</h3>
@@ -163,7 +163,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 block mb-1">Doanh Thu Đã Xác Nhận</span>
             <h3 className="text-xl font-black text-emerald-600">{formatVND(stats?.totalRevenue || 0)}</h3>
@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Recent Orders Table */}
-        <div className="lg:col-span-8 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        <div className="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 className="text-base font-black text-[#10243A]">Đơn Hàng Mới Nhất</h3>
             <Link href="/admin/orders" className="text-xs font-bold text-[#F97316] hover:underline flex items-center gap-1">
@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Low Stock Warning Box */}
-        <div className="lg:col-span-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        <div className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 className="text-base font-black text-[#10243A] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" /> Sản Phẩm Sắp Hết Hàng

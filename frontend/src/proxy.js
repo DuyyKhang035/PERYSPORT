@@ -8,7 +8,7 @@ export function proxy(request) {
   const userToken = request.cookies.get(USER_COOKIE)?.value;
   const adminToken = request.cookies.get(ADMIN_COOKIE)?.value;
 
-  // ── Trang đăng nhập chung (/dang-nhap) ─────────────────────────────────────
+  // Trang đăng nhập chung
   if (pathname === '/login') {
     if (adminToken) return NextResponse.redirect(new URL('/admin', request.url));
     if (userToken) {
@@ -18,29 +18,29 @@ export function proxy(request) {
     return NextResponse.next();
   }
 
-  // ── Trang đăng ký (/dang-ky) ──────────────────────────────────────────
+  // Trang đăng ký
   if (pathname === '/register') {
     if (userToken) return NextResponse.redirect(new URL('/account', request.url));
     return NextResponse.next();
   }
 
-  // ── Chuyển hướng /admin/login thẳng vào /admin ─────────────────────────
+  // Chuyển hướng /admin/login thẳng vào /admin
   if (pathname === '/admin/login') {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 
-  // ── Trang Admin truy cập trực tiếp không cần đăng nhập ─────────────────
+  // Trang quản trị
   if (pathname.startsWith('/admin')) {
     return NextResponse.next();
   }
 
-  // ── Bảo vệ trang Profile ───────────────────────────────────────────────
+  // Bảo vệ trang tài khoản cá nhân
   if (pathname.startsWith('/account')) {
     if (!userToken) return NextResponse.redirect(new URL('/login', request.url));
     return NextResponse.next();
   }
 
-  // ── Bảo vệ trang Thanh toán (chỉ bắt đăng nhập khi mua hàng) ──────────
+  // Yêu cầu đăng nhập khi thanh toán
   if (pathname.startsWith('/checkout') || pathname.startsWith('/order-success')) {
     if (!userToken) {
       const fullPath = `${pathname}${request.nextUrl.search || ''}`;

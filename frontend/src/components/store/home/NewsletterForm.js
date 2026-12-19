@@ -17,8 +17,8 @@ export default function NewsletterForm() {
   return (
     <div>
       {submitted ? (
-        <p className="text-xs font-bold text-emerald-400 bg-slate-800 py-3 px-4 rounded-xl inline-block">
-          🎉 Cảm ơn bạn đã đăng ký nhận tin từ PERY SPORT!
+        <p className="text-xs font-semibold text-emerald-400 bg-slate-800 py-3 px-4 rounded-xl inline-block">
+          Cảm ơn bạn đã đăng ký nhận tin từ PERY SPORT.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2">

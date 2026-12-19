@@ -60,7 +60,7 @@ export default function AdminSettingsPage() {
         <p className="text-xs text-slate-500 mt-1">Thay đổi mật khẩu đăng nhập hệ thống quản trị PERY SPORT</p>
       </div>
 
-      <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
+      <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
         {msg.text && (
           <div className={`p-4 rounded-2xl text-xs font-bold flex items-center gap-2 ${
             msg.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'

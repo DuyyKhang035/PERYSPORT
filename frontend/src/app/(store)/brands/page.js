@@ -36,7 +36,7 @@ export default async function BrandsPage() {
           {brands.map((brand) => (
             <div
               key={brand._id}
-              className="bg-slate-50 p-8 rounded-3xl border border-slate-200/80 hover:shadow-xl hover:border-[#F97316] transition-all flex flex-col justify-between group"
+              className="bg-slate-50 p-7 rounded-2xl border border-slate-200/80 hover:shadow-md hover:border-[#F97316] transition-all flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center gap-4 mb-6">

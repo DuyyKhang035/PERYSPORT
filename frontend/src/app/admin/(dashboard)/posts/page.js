@@ -148,7 +148,7 @@ export default function AdminPostsPage() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
           <Check className="w-4 h-4 text-emerald-400" /> {toast}
         </div>
       )}
@@ -177,7 +177,7 @@ export default function AdminPostsPage() {
         />
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
         {loading ? (
           <div className="py-12 text-center text-xs font-bold text-slate-400">Đang tải bài viết...</div>
         ) : filtered.length === 0 ? (
@@ -238,7 +238,7 @@ export default function AdminPostsPage() {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-2xl bg-white rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-black text-[#10243A]">
                 {editingPost ? 'Chỉnh Sửa Bài Viết' : 'Soạn Bài Viết Mới'}

@@ -9,7 +9,7 @@ import CategoryShowcase from '@/components/store/home/CategoryShowcase';
 import BrandShowcase from '@/components/store/home/BrandShowcase';
 import { fetchBackend } from '@/lib/api-server';
 import { formatDate } from '@/lib/utils';
-import { ArrowRight, Flame, Sparkles, ChevronRight, Tag } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 
 export const revalidate = 60; // SSR cache 60 seconds
 
@@ -61,7 +61,7 @@ export default async function HomePage() {
           bestSellingProducts={topSelling}
         />
 
-        {/* Categories Showcase — tabs + carousel */}
+        {/* Danh mục sản phẩm */}
         <CategoryShowcase categories={categories} />
 
         {/* Hot Deals Section */}
@@ -113,26 +113,26 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Brands Showcase — tabs + sản phẩm theo thương hiệu */}
+        {/* Sản phẩm theo thương hiệu */}
         <BrandShowcase brands={brands} />
 
-        {/* Latest Articles */}
+        {/* Bài viết mới */}
         {posts.length > 0 && (
           <section className="py-16 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-between mb-10">
                 <div>
-                  <h2 className="text-2xl font-black text-[#10243A]">Tin Tức & Kính Nghiệm</h2>
-                  <p className="text-xs text-slate-500 mt-1">Cập nhật xu hướng và bí quyết chọn giày chuẩn</p>
+                  <h2 className="text-2xl font-extrabold text-[#10243A]">Tin Tức & Kinh Nghiệm</h2>
+                  <p className="text-xs text-slate-500 mt-1">Chia sẻ kinh nghiệm chọn giày và thông tin sản phẩm mới</p>
                 </div>
                 <Link href="/news" className="text-xs font-bold text-[#F97316] hover:underline flex items-center gap-1">
                   Tất cả bài viết <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {posts.map((post) => (
-                  <article key={post._id} className="group flex flex-col bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-xl transition-all">
+                  <article key={post._id} className="group flex flex-col bg-white rounded-xl border border-slate-200/80 overflow-hidden hover:shadow-md transition-shadow">
                     <Link href={`/news/${post.slug}`} className="block aspect-16/9 bg-slate-100 overflow-hidden">
                       <img
                         src={post.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80'}

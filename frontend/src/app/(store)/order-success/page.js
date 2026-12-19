@@ -73,7 +73,7 @@ function OrderSuccessContent() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-      <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce ${
+      <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
         isPaymentFailed ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'
       }`}>
         <CheckCircle2 className="w-10 h-10" />
@@ -97,7 +97,7 @@ function OrderSuccessContent() {
       </p>
 
       {order && (
-        <div className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200 text-left space-y-6 mb-8">
+        <div className="bg-slate-50 p-6 md:p-8 rounded-2xl border border-slate-200 text-left space-y-6 mb-8">
           <div className="flex flex-wrap justify-between items-center pb-4 border-b border-slate-200 gap-2">
             <div>
               <span className="text-xs text-slate-400 font-bold">Mã Đơn Hàng</span>

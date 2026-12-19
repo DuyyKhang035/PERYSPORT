@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, Truck, RotateCcw, Headphones, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -18,11 +18,8 @@ export default function Footer() {
               />
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Thương hiệu giày thể thao nam hàng đầu. Chúng tôi cam kết mang tới cho Quý khách những sản phẩm chất lượng cao, thiết kế tối giản, hiện đại và êm ái cho mọi hành trình.
+              Hệ thống bán lẻ giày thể thao nam chính hãng cho chạy bộ, tập gym, đi bộ, bóng rổ và sử dụng hằng ngày.
             </p>
-            <div className="pt-2 flex items-center gap-3 text-xs text-slate-400">
-              <ShieldCheck className="w-5 h-5 text-[#F97316]" /> 100% Sản Phẩm Chính Hãng
-            </div>
           </div>
 
           {/* Quick Links */}
@@ -30,10 +27,10 @@ export default function Footer() {
             <h4 className="text-white font-bold text-base mb-4 uppercase tracking-wider">Hỗ Trợ Khách Hàng</h4>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/order-lookup" className="hover:text-[#F97316] transition-colors">Tra cứu đơn hàng</Link></li>
-              <li><a href="#" className="hover:text-[#F97316] transition-colors">Chính sách bảo hành 12 tháng</a></li>
-              <li><a href="#" className="hover:text-[#F97316] transition-colors">Chính sách đổi trả 30 ngày</a></li>
-              <li><a href="#" className="hover:text-[#F97316] transition-colors">Chính sách vận chuyển toàn quốc</a></li>
-              <li><a href="#" className="hover:text-[#F97316] transition-colors">Hướng dẫn chọn size giày chuẩn</a></li>
+              <li><Link href="/news" className="hover:text-[#F97316] transition-colors">Chính sách bảo hành 12 tháng</Link></li>
+              <li><Link href="/news" className="hover:text-[#F97316] transition-colors">Chính sách đổi trả 30 ngày</Link></li>
+              <li><Link href="/news" className="hover:text-[#F97316] transition-colors">Chính sách vận chuyển toàn quốc</Link></li>
+              <li><Link href="/news" className="hover:text-[#F97316] transition-colors">Hướng dẫn chọn size giày</Link></li>
             </ul>
           </div>
 
@@ -72,11 +69,6 @@ export default function Footer() {
 
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© 2026 PERY SPORT. Tất cả quyền được bảo lưu.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-slate-300">Điều khoản sử dụng</a>
-            <a href="#" className="hover:text-slate-300">Chính sách bảo mật</a>
-            <Link href="/admin" className="hover:text-[#F97316]">Hệ Thống Admin</Link>
-          </div>
         </div>
       </div>
     </footer>

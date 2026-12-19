@@ -75,7 +75,7 @@ export default function CartPage() {
         </p>
 
         {cartItems.length === 0 ? (
-          <div className="bg-slate-50 rounded-3xl p-16 text-center max-w-md mx-auto my-10 border border-slate-100">
+          <div className="bg-slate-50 rounded-2xl p-12 text-center max-w-md mx-auto my-10 border border-slate-200/80">
             <ShoppingBag className="w-16 h-16 text-slate-300 mx-auto mb-4 stroke-1" />
             <h2 className="text-lg font-bold text-slate-800 mb-2">Giỏ hàng của bạn đang trống</h2>
             <p className="text-xs text-slate-400 mb-6">Hãy tham khảo các mẫu giày thể thao nam bán chạy nhất hôm nay.</p>
@@ -173,7 +173,7 @@ export default function CartPage() {
 
             {/* Cart Summary */}
             <div className="lg:col-span-4">
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 sticky top-28 space-y-6">
+              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 sticky top-28 space-y-6">
                 <h3 className="text-lg font-black text-[#10243A] pb-3 border-b border-slate-200">
                   Tổng Đơn Hàng
                 </h3>

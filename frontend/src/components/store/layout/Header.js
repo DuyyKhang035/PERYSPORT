@@ -160,7 +160,7 @@ export default function Header() {
               </div>
             </li>
 
-            {/* Thương Hiệu Dropdown (Requirement 3: Shows all DB brands on hover) */}
+            {/* Thương Hiệu Dropdown */}
             <li className="relative group py-2">
               <Link href="/brands" className="flex items-center gap-1 hover:text-[#F97316] transition-colors">
                 Thương Hiệu <ChevronDown className="w-4 h-4 group-hover:rotate-180 transition-transform" />
@@ -209,7 +209,7 @@ export default function Header() {
         {/* Right: Action Icons (Search Toggle, Notification Bell & Cart Icon) */}
         <div className="flex items-center gap-2 shrink-0">
           
-          {/* Search Toggle Icon Button (Requirement 1) */}
+          {/* Search Toggle Icon Button */}
           <div className="relative">
             <button
               onClick={() => {
@@ -278,7 +278,7 @@ export default function Header() {
           >
             <ShoppingBag className="w-5 h-5" />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#F97316] text-white text-[11px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center animate-pulse">
+              <span className="absolute -top-1 -right-1 bg-[#F97316] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -326,7 +326,7 @@ export default function Header() {
               {/* Mobile Brands Section */}
               <div className="border-t border-slate-100 pt-4">
                 <p className="text-xs uppercase text-slate-400 font-bold mb-2 flex items-center gap-1">
-                  <Layers className="w-3.5 h-3.5" /> Thương Hiệu Partner
+                  <Layers className="w-3.5 h-3.5" /> Thương Hiệu
                 </p>
                 {brands.map((b) => (
                   <Link

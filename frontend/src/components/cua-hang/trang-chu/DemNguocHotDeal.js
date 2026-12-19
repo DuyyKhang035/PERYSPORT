@@ -31,8 +31,8 @@ export default function HotDealCountdown({ targetDate }) {
 
   return (
     <div className="flex items-center gap-3">
-      <div className="flex items-center gap-1 text-[#F97316] font-black text-sm uppercase tracking-wider">
-        <Flame className="w-5 h-5 fill-[#F97316] animate-bounce" /> Hot Deal Kết Thúc Sau:
+      <div className="flex items-center gap-1 text-[#F97316] font-bold text-sm uppercase tracking-wider">
+        <Flame className="w-4 h-4 fill-[#F97316]" /> Hot Deal kết thúc sau:
       </div>
       <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-white">
         <span className="bg-[#10243A] px-2.5 py-1 rounded-md shadow-xs border border-slate-700">

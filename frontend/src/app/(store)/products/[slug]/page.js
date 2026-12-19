@@ -230,7 +230,7 @@ export default function ProductDetailPage({ params }) {
           
           {/* Gallery Area */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="aspect-4/3 bg-[#F5F7FA] rounded-3xl overflow-hidden border border-slate-100 shadow-sm relative">
+            <div className="aspect-4/3 bg-[#F6F7F9] rounded-2xl overflow-hidden border border-slate-200/80 relative">
               {selectedImage ? (
                 <img
                   src={withImageVersion(selectedImage)}

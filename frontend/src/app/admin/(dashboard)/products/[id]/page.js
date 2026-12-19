@@ -321,7 +321,7 @@ export default function EditProductPage({ params }) {
         </button>
       </div>
 
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-4 text-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4 text-xs">
         <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-100">Thông Tin Chi Tiết</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -423,14 +423,14 @@ export default function EditProductPage({ params }) {
       </div>
 
       {/* Compact Color Rows Table */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-5 text-xs">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-base font-black text-[#10243A]">
               Danh Sách Màu & Size ({colorRows.length} màu)
             </h2>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Mỗi hàng gôm toàn bộ size của 1 màu — nhấn nút cam để thêm một hàng màu mới.
+              Mỗi hàng gồm toàn bộ size của 1 màu, nhấn nút thêm để tạo thêm màu mới.
             </p>
           </div>
 

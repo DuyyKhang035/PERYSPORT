@@ -174,7 +174,7 @@ export default function NotificationBell({ isOpen, onToggle, onClose }) {
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-[#F97316] text-white text-[11px] font-extrabold min-w-5 h-5 px-1 rounded-full flex items-center justify-center animate-pulse">
+          <span className="absolute -top-1 -right-1 bg-[#F97316] text-white text-[11px] font-bold min-w-5 h-5 px-1 rounded-full flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

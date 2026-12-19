@@ -7,7 +7,7 @@ import Footer from '@/components/store/layout/Footer';
 import CartDrawer from '@/components/store/cart/CartDrawer';
 import { useCart } from '@/lib/cart-context';
 import { formatVND } from '@/lib/utils';
-import { ShieldCheck, Truck, CreditCard, AlertCircle, ArrowLeft, CheckCircle2, MapPin, Plus, Edit2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, MapPin, Plus, Edit2 } from 'lucide-react';
 import DiaChiShopeeModal from '@/components/store/ShopeeAddressModal';
 
 const subscribeBuyNow = () => () => {};
@@ -223,8 +223,8 @@ function CheckoutContent() {
     e.preventDefault();
     if (checkoutItems.length === 0) return;
 
-    if (!formData.customerName || !formData.customerPhone || !formData.customerEmail || !formData.shippingAddress) {
-      setError('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+    if (!formData.customerName || !formData.customerPhone || !formData.shippingAddress) {
+      setError('Vui lòng chọn hoặc thêm địa chỉ nhận hàng đầy đủ');
       return;
     }
 
@@ -237,6 +237,7 @@ function CheckoutContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          customerEmail: formData.customerEmail || currentUser?.email || '',
           items: checkoutItems,
         }),
       });
@@ -347,7 +348,7 @@ function CheckoutContent() {
           <div className="lg:col-span-7 space-y-6">
             
             {/* Shopee-style Địa Chỉ Nhận Hàng Card */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden relative">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden relative">
               {/* Viền sọc màu Shopee kinh điển */}
               <div 
                 className="h-1.5 w-full"
@@ -414,40 +415,24 @@ function CheckoutContent() {
                   </div>
                 )}
 
-                {/* Email và Ghi chú đơn hàng */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      Email nhận hóa đơn & cập nhật đơn <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="example@gmail.com"
-                      value={formData.customerEmail}
-                      onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl p-3 focus:outline-none focus:border-[#F97316] focus:bg-white transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      Ghi Chú Đơn Hàng (Tùy chọn)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Giao giờ hành chính, gọi trước khi giao..."
-                      value={formData.note}
-                      onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl p-3 focus:outline-none focus:border-[#F97316] focus:bg-white transition-all"
-                    />
-                  </div>
+                {/* Ghi chú đơn hàng */}
+                <div className="pt-3 border-t border-slate-100">
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Ghi Chú Đơn Hàng (Tùy chọn)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Giao giờ hành chính, gọi trước khi giao..."
+                    value={formData.note}
+                    onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 text-xs rounded-xl p-3 focus:outline-none focus:border-[#F97316] focus:bg-white transition-all"
+                  />
                 </div>
               </div>
             </div>
 
             {/* Payment Method Selector */}
-            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-4">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
               <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-200 flex items-center gap-2">
                 2. Phương Thức Thanh Toán
               </h2>
@@ -501,7 +486,7 @@ function CheckoutContent() {
 
           {/* Order Summary & Confirm Action */}
           <div className="lg:col-span-5">
-            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 sticky top-28 space-y-6">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 sticky top-28 space-y-6">
               <h2 className="text-base font-black text-[#10243A] pb-3 border-b border-slate-200">
                 Sản Phẩm Đặt Mua
               </h2>
@@ -557,12 +542,6 @@ function CheckoutContent() {
                     ? 'Tiếp Tục Thanh Toán VNPay'
                     : 'Xác Nhận Đặt Hàng Ngay'}
               </button>
-
-              <div className="pt-2 text-[11px] text-slate-400 space-y-1.5 text-center">
-                <p className="flex items-center justify-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Cam kết bảo mật thông tin khách hàng
-                </p>
-              </div>
 
             </div>
           </div>

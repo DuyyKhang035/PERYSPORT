@@ -35,7 +35,7 @@ export default async function BlogsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {posts.map((post) => (
-            <article key={post._id} className="group bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all flex flex-col justify-between">
+            <article key={post._id} className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden hover:shadow-md transition-shadow flex flex-col justify-between">
               <div>
                 <Link href={`/news/${post.slug}`} className="block aspect-16/9 bg-slate-100 overflow-hidden">
                   <img

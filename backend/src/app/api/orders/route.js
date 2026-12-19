@@ -87,7 +87,10 @@ export async function POST(req) {
       items,
     } = body;
 
-    if (!customerName || !customerPhone || !customerEmail || !shippingAddress || !items || !Array.isArray(items) || items.length === 0) {
+    const userSession = await getUserSession();
+    const resolvedCustomerEmail = String(customerEmail || userSession?.email || '').trim();
+
+    if (!customerName || !customerPhone || !resolvedCustomerEmail || !shippingAddress || !items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ success: false, message: 'Vui lòng cung cấp đầy đủ thông tin giao hàng và sản phẩm' }, { status: 400 });
     }
 
@@ -226,7 +229,7 @@ export async function POST(req) {
       orderCode,
       customerName,
       customerPhone,
-      customerEmail,
+      customerEmail: resolvedCustomerEmail,
       shippingAddress,
       note: note || '',
       items: orderItems,
@@ -255,7 +258,6 @@ export async function POST(req) {
 
     let emailSent = false;
     if (paymentMethod === 'COD') {
-      const userSession = await getUserSession();
       const mailResult = await sendOrderConfirmationEmail({ order });
       emailSent = Boolean(mailResult?.sent);
 
@@ -268,10 +270,10 @@ export async function POST(req) {
       try {
         await Notification.create({
           user: userSession?.id || null,
-          email: String(customerEmail || '').trim().toLowerCase(),
+          email: resolvedCustomerEmail.toLowerCase(),
           type: 'order_success',
           title: `Đặt hàng thành công #${order.orderCode}`,
-          message: `Đơn hàng gồm ${totalQty} sản phẩm (tổng ${formattedTotal} - COD) đã được tiếp nhận.${emailSent ? ` Email xác nhận đã được gửi tới ${customerEmail}.` : ''}`,
+          message: `Đơn hàng gồm ${totalQty} sản phẩm (tổng ${formattedTotal} - COD) đã được tiếp nhận.${emailSent ? ` Email xác nhận đã được gửi tới ${resolvedCustomerEmail}.` : ''}`,
           link: `/order-success?orderCode=${encodeURIComponent(order.orderCode)}&phone=${encodeURIComponent(customerPhone)}`,
           meta: {
             orderCode: order.orderCode,
@@ -279,7 +281,7 @@ export async function POST(req) {
             totalQty,
             paymentMethod: 'COD',
             shippingAddress,
-            customerEmail,
+            customerEmail: resolvedCustomerEmail,
           },
           emailSent,
           isRead: false,

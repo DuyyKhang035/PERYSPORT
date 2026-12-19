@@ -8,9 +8,7 @@ import { useCart } from '@/lib/cart-context';
 import { formatVND } from '@/lib/utils';
 import YeuCauDangNhapModal from '@/components/store/LoginRequiredModal';
 
-/* ─────────────────────────────────────────
-   Modal chỉnh sửa biến thể
-───────────────────────────────────────── */
+// Modal chỉnh sửa biến thể
 export function VariantEditModal({ item, onClose, onUpdate }) {
   // item.variants là mảng variants đầy đủ của sản phẩm được truyền vào
   const variants = item._variants || [];
@@ -187,9 +185,7 @@ export function VariantEditModal({ item, onClose, onUpdate }) {
   );
 }
 
-/* ─────────────────────────────────────────
-   CartDrawer chính
-───────────────────────────────────────── */
+// CartDrawer chính
 export default function CartDrawer() {
   const router = useRouter();
   const { cartItems, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, changeVariant, cartSubtotal, cartCount } = useCart();
@@ -291,8 +287,8 @@ export default function CartDrawer() {
                   Mua thêm <strong className="text-[#F97316]">{formatVND(remainingForFreeShipping)}</strong> để nhận <strong>Miễn Phí Giao Hàng</strong>!
                 </p>
               ) : (
-                <p className="text-xs font-bold text-emerald-600 mb-1.5 flex items-center gap-1">
-                  🎉 Bạn đã đủ điều kiện nhận MIỄN PHÍ GIAO HÀNG!
+                <p className="text-xs font-semibold text-emerald-600 mb-1.5 flex items-center gap-1">
+                  Bạn đã đủ điều kiện nhận miễn phí giao hàng.
                 </p>
               )}
               <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
@@ -420,7 +416,7 @@ export default function CartDrawer() {
                 </div>
 
                 <p className="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Thanh toán COD an toàn khi nhận hàng
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Hỗ trợ thanh toán COD và VNPay
                 </p>
               </div>
             )}

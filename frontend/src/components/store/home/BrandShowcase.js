@@ -21,8 +21,8 @@ export default function BrandShowcase({ brands = [] }) {
       try {
         const brandSlug = activeBrand?.slug || null;
         const url = brandSlug
-          ? `/api/products?brand=${brandSlug}&limit=5&sort=newest`
-          : `/api/products?limit=5&sort=newest`;
+          ? `/api/products?brand=${brandSlug}&limit=4&sort=newest`
+          : `/api/products?limit=4&sort=newest`;
         const res = await fetch(url);
         const data = await res.json();
         if (!ignore) {
@@ -54,8 +54,8 @@ export default function BrandShowcase({ brands = [] }) {
 
         {/* Tiêu đề */}
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-black text-[#10243A] mb-2">Sản Phẩm Theo Thương Hiệu</h2>
-          <p className="text-xs text-slate-500">Sản phẩm chính hãng từ thương hiệu giày thể thao hàng đầu</p>
+          <h2 className="text-2xl font-extrabold text-[#10243A] mb-1.5">Sản Phẩm Theo Thương Hiệu</h2>
+          <p className="text-xs text-slate-500">Các mẫu giày mới theo từng thương hiệu</p>
         </div>
 
         {/* Tabs: Tất Cả + từng thương hiệu */}
@@ -92,10 +92,7 @@ export default function BrandShowcase({ brands = [] }) {
           </div>
         ) : products.length > 0 ? (
           <>
-            <div className={`grid gap-6 ${products.length <= 4
-              ? 'grid-cols-2 sm:grid-cols-2 md:grid-cols-4'
-              : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
-              }`}>
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}

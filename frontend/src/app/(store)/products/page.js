@@ -151,7 +151,7 @@ function ProductCatalogContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200 gap-4 mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-[#10243A]">
-            {isHotDeal ? '🔥 Hot Deals - Khuyến Mãi Sốc' : 'Sản Phẩm PERY SPORT'}
+            {isHotDeal ? 'Hot Deals - Khuyến Mãi' : 'Sản Phẩm PERY SPORT'}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Hiển thị <strong>{pagination.total}</strong> sản phẩm {isHotDeal ? 'đang có ưu đãi giảm giá tốt nhất' : 'giày thể thao nam chính hãng'}

@@ -108,12 +108,12 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
           <Check className="w-4 h-4 text-emerald-400" /> {toast}
         </div>
       )}
 
-      {/* Search — căn giữa, trên tiêu đề */}
+      {/* Tìm kiếm đơn hàng */}
       <div className="flex justify-center">
         <div className="flex items-center gap-2 w-full max-w-md bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-xs text-xs">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
@@ -178,7 +178,7 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
         {loading ? (
           <div className="py-12 text-center text-xs font-bold text-slate-400">Đang tải đơn hàng...</div>
         ) : orders.length === 0 ? (
@@ -264,7 +264,7 @@ export default function AdminOrdersPage() {
       {/* Order Detail Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto text-xs">
+          <div className="w-full max-w-2xl bg-white rounded-2xl p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto text-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <span className="text-[10px] text-slate-400 font-bold uppercase">Chi Tiết Đơn Hàng</span>

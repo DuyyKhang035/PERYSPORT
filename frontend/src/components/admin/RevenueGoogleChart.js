@@ -148,7 +148,7 @@ export default function RevenueGoogleChart({ revenueSummary, revenueSeries }) {
   const yearSummary = revenueSummary?.thisYear || { revenue: 0, orders: 0 };
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
           <h3 className="text-base font-black text-[#10243A] flex items-center gap-2">

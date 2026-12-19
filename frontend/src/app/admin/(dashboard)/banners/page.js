@@ -136,7 +136,7 @@ export default function AdminBannersPage() {
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Toast thông báo */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#10243A] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
           <Check className="w-4 h-4 text-emerald-400" /> {toast}
         </div>
       )}
@@ -168,7 +168,7 @@ export default function AdminBannersPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Khung Xem Trước Banner Trang Chủ */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black text-[#10243A] flex items-center gap-2">
               <ImageIcon className="w-4 h-4 text-[#F97316]" />
@@ -233,7 +233,7 @@ export default function AdminBannersPage() {
         </div>
 
         {/* Cấu hình chi tiết */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-[#10243A] pb-2 border-b border-slate-100">
             Thông Tin Chi Tiết Banner
           </h2>
