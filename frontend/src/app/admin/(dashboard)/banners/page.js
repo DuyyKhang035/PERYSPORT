@@ -396,6 +396,28 @@ export default function AdminBannersPage() {
                   />
                 </div>
 
+                <div>
+                  <label className="text-[10px] font-bold text-slate-500 block mb-1">
+                    Link ảnh Slide {idx + 1}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={images[idx] || ''}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setImages((prev) => {
+                        const next = [...prev];
+                        next[idx] = val;
+                        return next;
+                      });
+                    }}
+                    placeholder="/uploads/... hoặc https://..."
+                    className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-[#10243A]"
+                  />
+                </div>
+
                 <div className="flex items-center gap-2">
                   <label
                     onClick={(e) => e.stopPropagation()}
