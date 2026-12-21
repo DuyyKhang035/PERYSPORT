@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 
 const SLIDE_SLOTS = [
-  { key: 'new-arrival', label: 'Sản Phẩm Mới', defaultUrl: '/uploads/banner-slide-san-pham-moi.png' },
-  { key: 'hot-deal', label: 'Hot Deal', defaultUrl: '/uploads/banner-slide-hot-deal.png' },
-  { key: 'best-seller', label: 'Bán Chạy', defaultUrl: '/uploads/banner-slide-ban-chay.png' },
+  { key: 'new-arrival', label: 'Sản Phẩm Mới', defaultUrl: '/banner-slide-san-pham-moi.png' },
+  { key: 'hot-deal', label: 'Hot Deal', defaultUrl: '/banner-slide-hot-deal.png' },
+  { key: 'best-seller', label: 'Bán Chạy', defaultUrl: '/banner-slide-ban-chay.png' },
   { key: 'brand-hero', label: 'PERY SPORT', defaultUrl: '/banneruutien.png' },
 ];
 
@@ -22,7 +22,9 @@ const DEFAULT_IMAGES = SLIDE_SLOTS.map((s) => s.defaultUrl);
 
 function resolveBannerImages(banner) {
   if (Array.isArray(banner?.images) && banner.images.length > 0) {
-    return SLIDE_SLOTS.map((slot, idx) => banner.images[idx] || (idx === 3 ? banner?.desktopImage : '') || slot.defaultUrl);
+    return SLIDE_SLOTS.map(
+      (slot, idx) => banner.images[idx] || (idx === 3 ? banner?.desktopImage : '') || slot.defaultUrl
+    );
   }
   return [
     DEFAULT_IMAGES[0],
@@ -30,6 +32,38 @@ function resolveBannerImages(banner) {
     DEFAULT_IMAGES[2],
     banner?.desktopImage || DEFAULT_IMAGES[3],
   ];
+}
+
+// Chuyển ảnh thành Data URL JPEG nén gọn để lưu trực tiếp trong collection banners (không qua collection uploads)
+function fileToBannerDataUrl(file, maxWidth = 1440, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error('File không phải hình ảnh hợp lệ'));
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function isDataUri(val) {
+  return typeof val === 'string' && val.startsWith('data:image/');
 }
 
 export default function AdminBannersPage() {
@@ -80,9 +114,10 @@ export default function AdminBannersPage() {
       const data = await res.json();
       if (data.success && Array.isArray(data.data) && data.data.length > 0) {
         setBanners(data.data);
+        const activeOne = data.data.find((b) => b.isActive) || data.data[0];
         const target = selectId
-          ? data.data.find((b) => b._id === selectId) || data.data[0]
-          : data.data[0];
+          ? data.data.find((b) => b._id === selectId) || activeOne
+          : activeOne;
         selectBanner(target);
       } else {
         setBanners([]);
@@ -110,24 +145,16 @@ export default function AdminBannersPage() {
 
     setUploadingIndex(slotIndex);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-
-      if (data.success) {
-        setImages((prev) => {
-          const next = [...prev];
-          next[slotIndex] = data.url;
-          return next;
-        });
-        setPreviewIndex(slotIndex);
-        showToast('Đã tải ảnh lên');
-      } else {
-        alert(data.message || 'Lỗi tải ảnh');
-      }
-    } catch {
-      alert('Lỗi kết nối khi tải ảnh');
+      const dataUrl = await fileToBannerDataUrl(file);
+      setImages((prev) => {
+        const next = [...prev];
+        next[slotIndex] = dataUrl;
+        return next;
+      });
+      setPreviewIndex(slotIndex);
+      showToast('Đã chọn ảnh, bấm Lưu thay đổi để lưu vào banners');
+    } catch (err) {
+      alert(err.message || 'Lỗi đọc ảnh');
     } finally {
       setUploadingIndex(null);
       e.target.value = '';
@@ -140,23 +167,15 @@ export default function AdminBannersPage() {
 
     setModalUploadingIndex(slotIndex);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-
-      if (data.success) {
-        setNewBannerForm((prev) => {
-          const nextImages = [...prev.images];
-          nextImages[slotIndex] = data.url;
-          return { ...prev, images: nextImages };
-        });
-        showToast('Đã tải ảnh lên');
-      } else {
-        alert(data.message || 'Lỗi tải ảnh');
-      }
-    } catch {
-      alert('Lỗi kết nối khi tải ảnh');
+      const dataUrl = await fileToBannerDataUrl(file);
+      setNewBannerForm((prev) => {
+        const nextImages = [...prev.images];
+        nextImages[slotIndex] = dataUrl;
+        return { ...prev, images: nextImages };
+      });
+      showToast('Đã chọn ảnh');
+    } catch (err) {
+      alert(err.message || 'Lỗi đọc ảnh');
     } finally {
       setModalUploadingIndex(null);
       e.target.value = '';
@@ -264,7 +283,7 @@ export default function AdminBannersPage() {
       const data = await res.json();
       if (data.success) {
         const savedId = data.data?._id || bannerId;
-        showToast('Đã lưu thay đổi banner');
+        showToast('Đã lưu ảnh trực tiếp vào collection banners');
         await fetchBanners(savedId);
       } else {
         alert(data.message || 'Lỗi khi lưu banner');
@@ -356,90 +375,107 @@ export default function AdminBannersPage() {
 
           {/* Danh sách ảnh trong danh mục */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {SLIDE_SLOTS.map((slot, idx) => (
-              <div
-                key={slot.key}
-                onClick={() => setPreviewIndex(idx)}
-                className={`p-3.5 rounded-xl border transition-colors cursor-pointer space-y-2.5 ${
-                  previewIndex === idx
-                    ? 'border-[#F97316] bg-orange-50/20'
-                    : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
-                }`}
-              >
-                <span className="text-xs font-bold text-[#10243A] block">{slot.label}</span>
+            {SLIDE_SLOTS.map((slot, idx) => {
+              const val = images[idx] || '';
+              const storedInline = isDataUri(val);
+              const sizeKb = storedInline ? Math.round((val.length * 0.75) / 1024) : 0;
 
-                <div className="aspect-16/9 rounded-lg overflow-hidden bg-[#0A1624] border border-slate-200">
-                  <img
-                    src={images[idx] || slot.defaultUrl}
-                    alt={slot.label}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-medium text-slate-500 block mb-1">
-                    Đường dẫn ảnh
-                  </label>
-                  <input
-                    type="text"
-                    value={images[idx] || ''}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setImages((prev) => {
-                        const next = [...prev];
-                        next[idx] = val;
-                        return next;
-                      });
-                    }}
-                    placeholder="/uploads/... hoặc https://..."
-                    className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-[#10243A]"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <label
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex-1 bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
-                  >
-                    {uploadingIndex === idx ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Đang tải...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Đổi ảnh</span>
-                      </>
+              return (
+                <div
+                  key={slot.key}
+                  onClick={() => setPreviewIndex(idx)}
+                  className={`p-3.5 rounded-xl border transition-colors cursor-pointer space-y-2.5 ${
+                    previewIndex === idx
+                      ? 'border-[#F97316] bg-orange-50/20'
+                      : 'border-slate-200 bg-slate-50/50 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#10243A]">{slot.label}</span>
+                    {storedInline && (
+                      <span className="text-[10px] text-emerald-700 font-semibold">
+                        Lưu trong banners (~{sizeKb} KB)
+                      </span>
                     )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      disabled={uploadingIndex !== null}
-                      onChange={(e) => handleSlotUpload(idx, e)}
-                      className="hidden"
-                    />
-                  </label>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setImages((prev) => {
-                        const next = [...prev];
-                        next[idx] = slot.defaultUrl;
-                        return next;
-                      });
-                    }}
-                    className="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-lg transition-colors cursor-pointer"
-                    title="Khôi phục ảnh gốc"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="aspect-16/9 rounded-lg overflow-hidden bg-[#0A1624] border border-slate-200">
+                    <img
+                      src={val || slot.defaultUrl}
+                      alt={slot.label}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-medium text-slate-500 block mb-1">
+                      Đường dẫn ảnh
+                    </label>
+                    <input
+                      type="text"
+                      value={storedInline ? '' : val}
+                      onClick={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        setImages((prev) => {
+                          const next = [...prev];
+                          next[idx] = nextVal;
+                          return next;
+                        });
+                      }}
+                      placeholder={
+                        storedInline
+                          ? 'Ảnh đang lưu trong DB (dán link mới để thay thế)'
+                          : 'Dán link ảnh https://... hoặc bấm Đổi ảnh'
+                      }
+                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-[#10243A]"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1 bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      {uploadingIndex === idx ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Đang xử lý...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Đổi ảnh</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingIndex !== null}
+                        onChange={(e) => handleSlotUpload(idx, e)}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setImages((prev) => {
+                          const next = [...prev];
+                          next[idx] = slot.defaultUrl;
+                          return next;
+                        });
+                      }}
+                      className="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-lg transition-colors cursor-pointer"
+                      title="Khôi phục ảnh gốc"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -498,58 +534,63 @@ export default function AdminBannersPage() {
                 <span className="font-semibold text-slate-700 block">Hình ảnh banner</span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {SLIDE_SLOTS.map((slot, idx) => (
-                    <div
-                      key={slot.key}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2"
-                    >
-                      <span className="font-semibold text-[#10243A] text-xs block">{slot.label}</span>
+                  {SLIDE_SLOTS.map((slot, idx) => {
+                    const modalVal = newBannerForm.images[idx] || '';
+                    const storedInline = isDataUri(modalVal);
 
-                      <div className="aspect-16/9 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
-                        {newBannerForm.images[idx] ? (
-                          <img
-                            src={newBannerForm.images[idx]}
-                            alt={slot.label}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[11px] text-slate-400">Chưa có ảnh</span>
-                        )}
-                      </div>
+                    return (
+                      <div
+                        key={slot.key}
+                        className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2"
+                      >
+                        <span className="font-semibold text-[#10243A] text-xs block">{slot.label}</span>
 
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          value={newBannerForm.images[idx]}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setNewBannerForm((prev) => {
-                              const next = [...prev.images];
-                              next[idx] = val;
-                              return { ...prev, images: next };
-                            });
-                          }}
-                          placeholder="Dán link ảnh..."
-                          className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono focus:outline-none focus:border-[#10243A]"
-                        />
-                        <label className="bg-[#10243A] hover:bg-[#F97316] text-white font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1 shrink-0 text-[11px] transition-colors">
-                          {modalUploadingIndex === idx ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <div className="aspect-16/9 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">
+                          {modalVal ? (
+                            <img
+                              src={modalVal}
+                              alt={slot.label}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
-                            <Upload className="w-3.5 h-3.5" />
+                            <span className="text-[11px] text-slate-400">Chưa có ảnh</span>
                           )}
-                          <span>Tải lên</span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
                           <input
-                            type="file"
-                            accept="image/*"
-                            disabled={modalUploadingIndex !== null}
-                            onChange={(e) => handleModalSlotUpload(idx, e)}
-                            className="hidden"
+                            type="text"
+                            value={storedInline ? '' : modalVal}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setNewBannerForm((prev) => {
+                                const next = [...prev.images];
+                                next[idx] = val;
+                                return { ...prev, images: next };
+                              });
+                            }}
+                            placeholder={storedInline ? 'Đã chọn ảnh từ máy' : 'Dán link ảnh...'}
+                            className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono focus:outline-none focus:border-[#10243A]"
                           />
-                        </label>
+                          <label className="bg-[#10243A] hover:bg-[#F97316] text-white font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1 shrink-0 text-[11px] transition-colors">
+                            {modalUploadingIndex === idx ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            <span>Tải lên</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={modalUploadingIndex !== null}
+                              onChange={(e) => handleModalSlotUpload(idx, e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

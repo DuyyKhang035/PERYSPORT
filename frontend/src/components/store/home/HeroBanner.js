@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const DEFAULT_SLIDE_IMAGES = [
-  '/uploads/banner-slide-san-pham-moi.png',
-  '/uploads/banner-slide-hot-deal.png',
-  '/uploads/banner-slide-ban-chay.png',
+  '/banner-slide-san-pham-moi.png',
+  '/banner-slide-hot-deal.png',
+  '/banner-slide-ban-chay.png',
   '/banneruutien.png',
 ];
 
