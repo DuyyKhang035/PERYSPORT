@@ -30,20 +30,18 @@ export async function POST(req) {
     const body = await req.json();
 
     const normalizedImages = Array.isArray(body.images)
-      ? body.images.map((img) => String(img || '').trim()).filter(Boolean)
+      ? body.images.map((img) => String(img || '').trim())
       : [];
+    const nonEmptyImages = normalizedImages.filter(Boolean);
 
-    if (Array.isArray(body.images) && normalizedImages.length !== 4) {
-      return NextResponse.json(
-        { success: false, message: 'Mỗi danh mục banner bắt buộc phải có đủ 4 ảnh' },
-        { status: 400 }
-      );
-    }
-
-    const desktopImage = body.desktopImage || normalizedImages[3] || normalizedImages[0] || '';
+    const desktopImage =
+      String(body.desktopImage || '').trim() ||
+      normalizedImages[3] ||
+      nonEmptyImages[0] ||
+      '';
 
     if (!body.title || !desktopImage) {
-      return NextResponse.json({ success: false, message: 'Tiêu đề và Ảnh banner là bắt buộc' }, { status: 400 });
+      return NextResponse.json({ success: false, message: 'Vui lòng nhập tên và chọn ít nhất 1 ảnh banner' }, { status: 400 });
     }
 
     const banner = await Banner.create({
@@ -51,7 +49,7 @@ export async function POST(req) {
       description: body.description || '',
       desktopImage,
       mobileImage: body.mobileImage || desktopImage,
-      images: normalizedImages.length === 4 ? normalizedImages : [],
+      images: nonEmptyImages.length > 0 ? normalizedImages : [],
       ctaText: body.ctaText || 'Khám Phá Ngay',
       ctaLink: body.ctaLink || '/products',
       displayOrder: body.displayOrder || 0,

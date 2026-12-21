@@ -20,15 +20,19 @@ export async function PUT(req, { params }) {
     }
 
     if (Array.isArray(body.images)) {
-      const normalizedImages = body.images.map((img) => String(img || '').trim()).filter(Boolean);
-      if (normalizedImages.length !== 4) {
+      const normalizedImages = body.images.map((img) => String(img || '').trim());
+      const nonEmptyImages = normalizedImages.filter(Boolean);
+      if (nonEmptyImages.length === 0) {
         return NextResponse.json(
-          { success: false, message: 'Mỗi danh mục banner bắt buộc phải có đủ 4 ảnh' },
+          { success: false, message: 'Vui lòng chọn ít nhất 1 ảnh banner' },
           { status: 400 }
         );
       }
       banner.images = normalizedImages;
-      banner.desktopImage = body.desktopImage || normalizedImages[3] || normalizedImages[0];
+      banner.desktopImage =
+        String(body.desktopImage || '').trim() ||
+        normalizedImages[3] ||
+        nonEmptyImages[0];
       banner.mobileImage = body.mobileImage || banner.desktopImage;
     } else {
       if (body.desktopImage) banner.desktopImage = body.desktopImage;
