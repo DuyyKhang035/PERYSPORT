@@ -413,7 +413,11 @@ export default function AdminBannersPage() {
                     </label>
                     <input
                       type="text"
-                      value={storedInline ? '' : val}
+                      value={
+                        storedInline && bannerId
+                          ? `/api/banners/${bannerId}/image/${idx}`
+                          : val
+                      }
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => {
                         const nextVal = e.target.value;
@@ -423,11 +427,7 @@ export default function AdminBannersPage() {
                           return next;
                         });
                       }}
-                      placeholder={
-                        storedInline
-                          ? 'Ảnh đang lưu trong DB (dán link mới để thay thế)'
-                          : 'Dán link ảnh https://... hoặc bấm Đổi ảnh'
-                      }
+                      placeholder="Dán link ảnh https://... hoặc bấm Đổi ảnh"
                       className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-[#10243A]"
                     />
                   </div>
@@ -560,7 +560,7 @@ export default function AdminBannersPage() {
                         <div className="flex items-center gap-1.5">
                           <input
                             type="text"
-                            value={storedInline ? '' : modalVal}
+                            value={storedInline ? modalVal.slice(0, 48) + '...' : modalVal}
                             onChange={(e) => {
                               const val = e.target.value;
                               setNewBannerForm((prev) => {
@@ -569,7 +569,7 @@ export default function AdminBannersPage() {
                                 return { ...prev, images: next };
                               });
                             }}
-                            placeholder={storedInline ? 'Đã chọn ảnh từ máy' : 'Dán link ảnh...'}
+                            placeholder="Dán link ảnh..."
                             className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono focus:outline-none focus:border-[#10243A]"
                           />
                           <label className="bg-[#10243A] hover:bg-[#F97316] text-white font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1 shrink-0 text-[11px] transition-colors">
