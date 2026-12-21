@@ -64,11 +64,7 @@ export function sanitizeUploadFilename(rawSegments) {
  */
 export async function saveUpload(filename, buffer, mimeType) {
   const uploadsDir = resolveUploadsDir();
-  await mkdir(uploadsDir, { recursive: true });
-
   const filePath = path.join(uploadsDir, filename);
-  await writeFile(filePath, buffer);
-
   const contentType = getContentType(filename, mimeType);
   let syncedToMongo = false;
 
@@ -85,6 +81,17 @@ export async function saveUpload(filename, buffer, mimeType) {
       { upsert: true, new: true }
     );
     syncedToMongo = true;
+  }
+
+  // Best-effort local disk cache (Vercel serverless filesystem is read-only)
+  try {
+    await mkdir(uploadsDir, { recursive: true });
+    await writeFile(filePath, buffer);
+  } catch (diskErr) {
+    if (!syncedToMongo) {
+      throw diskErr;
+    }
+    console.warn('Could not write upload to local disk (saved in MongoDB):', diskErr?.message || diskErr);
   }
 
   return { filePath, contentType, syncedToMongo };

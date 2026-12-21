@@ -38,6 +38,9 @@ export default function HeroBanner({
     const hotDealProd = pickDistinctProduct(hotDealProducts, usedIds);
     const bestSellerProd = pickDistinctProduct(bestSellingProducts, usedIds);
 
+    const activeBanner = initialBanners && initialBanners.length > 0 ? initialBanners[0] : null;
+    const bannerImages = Array.isArray(activeBanner?.images) ? activeBanner.images : [];
+
     // Slide 1: Sản phẩm mới
     if (newestProd) {
       list.push({
@@ -49,7 +52,7 @@ export default function HeroBanner({
         badgeClass: 'bg-white/15 text-white border border-white/25',
         accentTextClass: 'text-white',
         primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
-        bgImage: '/banner-san-pham-moi.jpg',
+        bgImage: bannerImages[0] || '/banner-san-pham-moi.jpg',
         product: newestProd,
         subtitle: 'Mẫu giày mới nhập kho tại PERY SPORT, sẵn đủ size và phối màu.',
         secondaryHref: '/products?sort=newest',
@@ -69,7 +72,7 @@ export default function HeroBanner({
         badgeClass: 'bg-[#F97316] text-white border border-[#F97316]',
         accentTextClass: 'text-[#F97316]',
         primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
-        bgImage: '/banner-hot-deal.jpg',
+        bgImage: bannerImages[1] || '/banner-hot-deal.jpg',
         product: hotDealProd,
         subtitle:
           hotDealProd.promotion?.name
@@ -92,7 +95,7 @@ export default function HeroBanner({
         badgeClass: 'bg-white/15 text-white border border-white/25',
         accentTextClass: 'text-[#F97316]',
         primaryBtnClass: 'bg-[#F97316] hover:bg-[#EA580C] text-white',
-        bgImage: '/banner-ban-chay.jpg',
+        bgImage: bannerImages[2] || '/banner-ban-chay.jpg',
         product: bestSellerProd,
         subtitle: 'Mẫu giày được nhiều khách hàng lựa chọn tại PERY SPORT.',
         secondaryHref: '/products?sort=best-selling',
@@ -101,12 +104,11 @@ export default function HeroBanner({
     }
 
     // Slide 4: Banner thương hiệu chính
-    const activeBanner = initialBanners && initialBanners.length > 0 ? initialBanners[0] : null;
     list.push({
       id: 'brand-hero',
       kind: 'image',
       tabLabel: 'PERY SPORT',
-      bgImage: activeBanner?.desktopImage || '/banneruutien.png',
+      bgImage: bannerImages[3] || activeBanner?.desktopImage || '/banneruutien.png',
       title: activeBanner?.title || 'PERY SPORT - Giày thể thao nam chính hãng',
       href: activeBanner?.link || '/products',
     });

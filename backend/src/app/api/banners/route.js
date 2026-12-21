@@ -29,17 +29,31 @@ export async function POST(req) {
     await connectToDatabase();
     const body = await req.json();
 
-    if (!body.title || !body.desktopImage) {
-      return NextResponse.json({ success: false, message: 'Tiêu đề và Ảnh desktop là bắt buộc' }, { status: 400 });
+    const normalizedImages = Array.isArray(body.images)
+      ? body.images.map((img) => String(img || '').trim()).filter(Boolean)
+      : [];
+
+    if (Array.isArray(body.images) && normalizedImages.length !== 4) {
+      return NextResponse.json(
+        { success: false, message: 'Mỗi danh mục banner bắt buộc phải có đủ 4 ảnh' },
+        { status: 400 }
+      );
+    }
+
+    const desktopImage = body.desktopImage || normalizedImages[3] || normalizedImages[0] || '';
+
+    if (!body.title || !desktopImage) {
+      return NextResponse.json({ success: false, message: 'Tiêu đề và Ảnh banner là bắt buộc' }, { status: 400 });
     }
 
     const banner = await Banner.create({
       title: body.title,
       description: body.description || '',
-      desktopImage: body.desktopImage,
-      mobileImage: body.mobileImage || body.desktopImage,
+      desktopImage,
+      mobileImage: body.mobileImage || desktopImage,
+      images: normalizedImages.length === 4 ? normalizedImages : [],
       ctaText: body.ctaText || 'Khám Phá Ngay',
-      ctaLink: body.ctaLink || '/san-pham',
+      ctaLink: body.ctaLink || '/products',
       displayOrder: body.displayOrder || 0,
       isActive: body.isActive !== undefined ? body.isActive : true,
     });

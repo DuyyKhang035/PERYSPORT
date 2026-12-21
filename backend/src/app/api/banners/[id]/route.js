@@ -19,10 +19,24 @@ export async function PUT(req, { params }) {
       return NextResponse.json({ success: false, message: 'Không tìm thấy banner' }, { status: 404 });
     }
 
+    if (Array.isArray(body.images)) {
+      const normalizedImages = body.images.map((img) => String(img || '').trim()).filter(Boolean);
+      if (normalizedImages.length !== 4) {
+        return NextResponse.json(
+          { success: false, message: 'Mỗi danh mục banner bắt buộc phải có đủ 4 ảnh' },
+          { status: 400 }
+        );
+      }
+      banner.images = normalizedImages;
+      banner.desktopImage = body.desktopImage || normalizedImages[3] || normalizedImages[0];
+      banner.mobileImage = body.mobileImage || banner.desktopImage;
+    } else {
+      if (body.desktopImage) banner.desktopImage = body.desktopImage;
+      if (body.mobileImage) banner.mobileImage = body.mobileImage;
+    }
+
     if (body.title) banner.title = body.title;
     if (body.description !== undefined) banner.description = body.description;
-    if (body.desktopImage) banner.desktopImage = body.desktopImage;
-    if (body.mobileImage) banner.mobileImage = body.mobileImage;
     if (body.ctaText) banner.ctaText = body.ctaText;
     if (body.ctaLink) banner.ctaLink = body.ctaLink;
     if (body.displayOrder !== undefined) banner.displayOrder = body.displayOrder;

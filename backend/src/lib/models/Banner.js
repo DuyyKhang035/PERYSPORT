@@ -19,6 +19,10 @@ const BannerSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    images: {
+      type: [String],
+      default: [],
+    },
     ctaText: {
       type: String,
       default: 'Khám Phá Ngay',
