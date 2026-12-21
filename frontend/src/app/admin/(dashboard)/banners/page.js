@@ -7,18 +7,15 @@ import {
   Image as ImageIcon,
   Save,
   RotateCcw,
-  ExternalLink,
   Loader2,
-  Sparkles,
   Plus,
   X,
-  Trash2,
 } from 'lucide-react';
 
 const SLIDE_SLOTS = [
-  { key: 'new-arrival', label: 'Ảnh 1: Sản Phẩm Mới', shortLabel: 'Sản Phẩm Mới', defaultUrl: '/banner-san-pham-moi.jpg' },
-  { key: 'hot-deal', label: 'Ảnh 2: Hot Deal', shortLabel: 'Hot Deal', defaultUrl: '/banner-hot-deal.jpg' },
-  { key: 'best-seller', label: 'Ảnh 3: Bán Chạy', shortLabel: 'Bán Chạy', defaultUrl: '/banner-ban-chay.jpg' },
+  { key: 'new-arrival', label: 'Ảnh 1: Sản Phẩm Mới', shortLabel: 'Sản Phẩm Mới', defaultUrl: '/uploads/banner-slide-san-pham-moi.png' },
+  { key: 'hot-deal', label: 'Ảnh 2: Hot Deal', shortLabel: 'Hot Deal', defaultUrl: '/uploads/banner-slide-hot-deal.png' },
+  { key: 'best-seller', label: 'Ảnh 3: Bán Chạy', shortLabel: 'Bán Chạy', defaultUrl: '/uploads/banner-slide-ban-chay.png' },
   { key: 'brand-hero', label: 'Ảnh 4: PERY SPORT', shortLabel: 'PERY SPORT', defaultUrl: '/banneruutien.png' },
 ];
 
@@ -44,7 +41,7 @@ export default function AdminBannersPage() {
   const [previewIndex, setPreviewIndex] = useState(0);
   const [toast, setToast] = useState('');
 
-  // Danh mục banner đang chọn để xem trước & chỉnh sửa 4 ảnh
+  // Danh mục banner đang chọn để xem trước & chỉnh sửa 4 ảnh thuần
   const [bannerId, setBannerId] = useState(null);
   const [title, setTitle] = useState('PERY SPORT - Bộ Banner Trang Chủ');
   const [description, setDescription] = useState('');
@@ -240,25 +237,6 @@ export default function AdminBannersPage() {
     }
   };
 
-  // Xóa danh mục banner
-  const handleDeleteBanner = async (id, e) => {
-    e.stopPropagation();
-    if (!confirm('Bạn có chắc chắn muốn xóa danh mục banner này?')) return;
-
-    try {
-      const res = await fetch(`/api/banners/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        showToast('Đã xóa danh mục banner thành công');
-        await fetchBanners();
-      } else {
-        alert(data.message || 'Lỗi khi xóa banner');
-      }
-    } catch {
-      alert('Lỗi kết nối máy chủ');
-    }
-  };
-
   // Lưu cập nhật 4 ảnh của danh mục banner đang chọn
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -330,37 +308,20 @@ export default function AdminBannersPage() {
       {/* Header trang */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-[#10243A]">Quản Lý Banner Trang Chủ</h1>
-            <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Bộ 4 Ảnh / Danh Mục
-            </span>
-          </div>
+          <h1 className="text-2xl font-black text-[#10243A]">Quản Lý Banner Trang Chủ</h1>
           <p className="text-xs text-slate-500 mt-1">
             Mỗi danh mục banner gồm đúng 4 ảnh tương ứng 4 slide trên Trang Chủ (Sản Phẩm Mới, Hot Deal, Bán Chạy, PERY SPORT).
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <a
-            href="/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-[#10243A] hover:text-white text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs shrink-0"
-          >
-            <span>Xem Trang Chủ</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-
-          <button
-            type="button"
-            onClick={handleOpenAddModal}
-            className="bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Thêm Danh Mục Banner</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenAddModal}
+          className="bg-[#10243A] hover:bg-[#F97316] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Thêm Danh Mục Banner</span>
+        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -381,21 +342,16 @@ export default function AdminBannersPage() {
             </button>
           </div>
 
-          {/* Live Preview giống 4 slide trên Trang Chủ */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 aspect-16/9 md:aspect-21/9 shadow-inner">
+          {/* Live Preview ảnh banner thuần giống hệt Trang Chủ */}
+          <div className="relative w-full rounded-2xl overflow-hidden bg-[#0A1624] border border-slate-200 aspect-16/9 md:aspect-21/9 shadow-inner">
             <img
               src={images[previewIndex] || DEFAULT_IMAGES[previewIndex]}
               alt={SLIDE_SLOTS[previewIndex].label}
               className="w-full h-full object-cover object-center transition-all duration-300"
             />
-            <div className="absolute inset-0 bg-black/20 pointer-events-none" />
-
-            <div className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20">
-              Live Preview — {SLIDE_SLOTS[previewIndex].label}
-            </div>
 
             {/* 4 nút chuyển slide giống hệt Trang Chủ */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1.5 rounded-full max-w-[calc(100%-2rem)] overflow-x-auto">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1.5 rounded-full max-w-[calc(100%-2rem)] overflow-x-auto">
               {SLIDE_SLOTS.map((slot, idx) => (
                 <button
                   key={slot.key}
@@ -432,7 +388,7 @@ export default function AdminBannersPage() {
                   </span>
                 </div>
 
-                <div className="aspect-16/9 rounded-lg overflow-hidden bg-slate-900 border border-slate-200">
+                <div className="aspect-16/9 rounded-lg overflow-hidden bg-[#0A1624] border border-slate-200">
                   <img
                     src={images[idx] || slot.defaultUrl}
                     alt={slot.label}
@@ -507,71 +463,6 @@ export default function AdminBannersPage() {
           </button>
         </div>
       </form>
-
-      {/* Danh sách các danh mục banner (mỗi danh mục hiện đủ 4 ảnh mini 2x2) */}
-      {banners.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black text-[#10243A]">
-              Danh Sách Danh Mục Banner ({banners.length})
-            </h2>
-            <span className="text-[11px] text-slate-400">Bấm vào danh mục để xem trước & sửa đủ 4 ảnh</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {banners.map((b) => {
-              const isSelected = b._id === bannerId;
-              const quadImages = resolveBannerImages(b);
-              return (
-                <div
-                  key={b._id}
-                  onClick={() => selectBanner(b)}
-                  className={`rounded-xl border overflow-hidden cursor-pointer transition-all ${
-                    isSelected
-                      ? 'border-[#F97316] ring-2 ring-[#F97316]/20 shadow-sm'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="relative grid grid-cols-2 gap-0.5 bg-slate-900 aspect-16/9 overflow-hidden">
-                    {quadImages.map((img, i) => (
-                      <img
-                        key={i}
-                        src={img}
-                        alt={`${b.title} - ảnh ${i + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    ))}
-                    <span
-                      className={`absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        b.isActive ? 'bg-emerald-500 text-white' : 'bg-slate-600 text-white'
-                      }`}
-                    >
-                      {b.isActive ? 'Đang bật' : 'Đang ẩn'}
-                    </span>
-                    <span className="absolute bottom-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/70 text-white">
-                      4/4 ảnh
-                    </span>
-                  </div>
-                  <div className="p-3 flex items-center justify-between gap-2 bg-white">
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#10243A] truncate">{b.title}</p>
-                      <p className="text-[10px] text-slate-400">Thứ tự: {b.displayOrder ?? 0}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteBanner(b._id, e)}
-                      className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0 cursor-pointer"
-                      title="Xóa danh mục banner"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Modal Thêm Danh Mục Banner Mới (Bắt buộc đủ 4 ảnh) */}
       {isAddModalOpen && (
